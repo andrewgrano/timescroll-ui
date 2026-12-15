@@ -1,0 +1,126 @@
+/* Styles for the docs pages only. Not part of the package. */
+body {
+  background: var(--ts-bg-stage);
+  color: var(--ts-text-primary);
+}
+
+.doc-page {
+  display: grid;
+  gap: var(--ts-space-10);
+  font: var(--ts-type-body);
+}
+
+.doc-section {
+  display: grid;
+  gap: var(--ts-space-4);
+}
+
+.doc-heading {
+  margin: 0;
+  font: var(--ts-type-title);
+}
+
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--ts-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-item {
+  display: flex;
+  gap: var(--ts-space-3);
+  align-items: center;
+  padding: var(--ts-space-3);
+  border: 1px solid var(--ts-border-default);
+  border-radius: var(--ts-radius-xs);
+  background: var(--ts-bg-panel);
+}
+
+.doc-swatch {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--ts-border-default);
+  border-radius: var(--ts-radius-xs);
+}
+
+.doc-list {
+  display: grid;
+  gap: var(--ts-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-row {
+  display: grid;
+  grid-template-columns: 220px 64px 1fr;
+  gap: var(--ts-space-4);
+  align-items: center;
+}
+
+.doc-specimen {
+  display: grid;
+  gap: var(--ts-space-1);
+  padding-bottom: var(--ts-space-4);
+  border-bottom: 1px solid var(--ts-border-default);
+}
+
+.doc-specimen p {
+  margin: 0;
+}
+
+.doc-name {
+  font: var(--ts-type-meta);
+  overflow-wrap: anywhere;
+}
+
+.doc-note {
+  color: var(--ts-text-secondary);
+  font: var(--ts-type-caption);
+}
+
+.doc-bar {
+  height: 16px;
+  background: var(--ts-accent-brass);
+}
+
+.doc-radius {
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--ts-border-strong);
+}
+
+.doc-motion-track {
+  position: relative;
+  height: 18px;
+  border-bottom: 1px solid var(--ts-border-default);
+}
+
+.doc-motion-dot {
+  position: absolute;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ts-accent-brass);
+  transition-property: left;
+}
+
+.doc-motion-track[data-moved='true'] .doc-motion-dot {
+  left: calc(100% - 14px);
+}
+
+.doc-motion-button {
+  justify-self: start;
+  padding: var(--ts-space-2) var(--ts-space-3);
+  border: 1px solid var(--ts-button-secondary-border);
+  border-radius: var(--ts-radius-xs);
+  background: var(--ts-button-secondary-bg);
+  color: var(--ts-button-secondary-fg);
+  font: var(--ts-type-button);
+  letter-spacing: var(--ts-type-button-letter-spacing);
+}
