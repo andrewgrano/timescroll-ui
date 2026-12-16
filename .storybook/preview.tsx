@@ -44,7 +44,7 @@ const preview: Preview = {
     backgrounds: { disable: true },
     a11y: { test: 'error' },
     options: {
-      storySort: { order: ['Introduction', 'Foundations', 'Components'] },
+      storySort: { order: ['Introduction', 'Tokens', 'Components'] },
     },
   },
 };

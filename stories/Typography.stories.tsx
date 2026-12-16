@@ -13,7 +13,7 @@ const Typography = () => (
 );
 
 const meta = {
-  title: 'Foundations/Typography',
+  title: 'Tokens/Typography',
   component: Typography,
 } satisfies Meta<typeof Typography>;
 export default meta;
