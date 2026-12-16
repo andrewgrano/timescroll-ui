@@ -42,6 +42,11 @@ far, but apps need them for their own headings and text.
 
 Figma still has variables and styles for these values, so some have no match in the code.
 
+## Icons take the color of their text
+
+Icons are drawn in `currentColor`, so an icon in a button always matches its label. There
+are no separate icon colors to keep in step.
+
 ## Card has no width of its own
 
 Card fills its parent and the app decides how wide that is. The same Card then works beside
@@ -54,8 +59,8 @@ stay crisp.
 
 ## Muted text has limited backgrounds
 
-In dark, `--ts-text-muted` reaches 4.41:1 on the lighter surfaces, just short of the
-4.5:1 minimum. It is only for `stage`, `panel`, `chip` and `nav`.
+In dark, `--ts-text-muted` reaches 4.41:1 on `--ts-bg-subtle`, just short of the 4.5:1
+minimum. Use it only on `--ts-bg-stage` and `--ts-bg-panel`.
 
 ## Only what Studio needs in the first version
 

@@ -30,7 +30,8 @@ before changing how something works.
 - Pass native HTML props, `className`, `style` and `ref` through to the root element.
 - Support React 18 and 19, so use `forwardRef`.
 - Values the app controls use a value and an `on…Change` pair: `page` and `onPageChange`.
-- Icons are separate components (`ShareIcon`), not `<Icon name="share" />`.
+- Icons are separate components (`ShareIcon`), not `<Icon name="share" />`. They use
+  `currentColor`.
 - Don't add a component, prop or dependency without a clear need.
 
 ## Accessibility

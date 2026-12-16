@@ -92,7 +92,7 @@ body {
 
 .doc-bar {
   height: 16px;
-  background: var(--ts-accent-brass);
+  background: var(--ts-border-accent);
 }
 
 .doc-radius {
@@ -113,7 +113,7 @@ body {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--ts-accent-brass);
+  background: var(--ts-border-accent);
   transition-property: left;
 }
 
@@ -126,7 +126,7 @@ body {
   padding: var(--ts-space-2) var(--ts-space-3);
   border: 1px solid var(--ts-border-default);
   border-radius: var(--ts-radius-xs);
-  background: var(--ts-bg-tile);
+  background: var(--ts-bg-panel);
   color: var(--ts-text-primary);
   font: var(--ts-type-meta);
 }

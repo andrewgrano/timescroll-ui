@@ -59,16 +59,13 @@ describe('generated CSS', () => {
 });
 
 describe.each(['light', 'dark'] as const)('text contrast in the %s theme', (theme) => {
-  const surfaces = ['stage', 'panel', 'subtle', 'tile', 'chip', 'chip-active', 'nav'];
+  const surfaces = ['stage', 'panel', 'subtle'];
   const pairs = [
     ...['primary', 'secondary', 'accent'].flatMap((text) =>
       surfaces.map((bg) => [`--ts-text-${text}`, `--ts-bg-${bg}`]),
     ),
-    // Muted text is only for these surfaces. See DECISIONS.md.
-    ...['stage', 'panel', 'chip', 'nav'].map((bg) => [
-      '--ts-text-muted',
-      `--ts-bg-${bg}`,
-    ]),
+    // Muted text is not for bg-subtle. See DECISIONS.md.
+    ...['stage', 'panel'].map((bg) => ['--ts-text-muted', `--ts-bg-${bg}`]),
   ] as [string, string][];
 
   it.each(pairs)('%s on %s is at least 4.5:1', (text, background) => {
@@ -81,8 +78,8 @@ describe.each(['light', 'dark'] as const)('text contrast in the %s theme', (them
 // Button colors that are not tokens. Once Button exists, read these from its CSS instead.
 describe('button text contrast', () => {
   const buttons = [
-    ['primary', 'light', '--ts-text-on-primary', [800, 700, 600]],
-    ['primary', 'dark', '--ts-text-on-primary', [200, 300, 400]],
+    ['primary', 'light', '--ts-neutral-200', [800, 700, 600]],
+    ['primary', 'dark', '--ts-neutral-900', [200, 300, 400]],
     ['secondary', 'light', '--ts-text-primary', [100, 200, 300]],
     ['secondary', 'dark', '--ts-text-primary', [700, 600, 800]],
   ] as const;

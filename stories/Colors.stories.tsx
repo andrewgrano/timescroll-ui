@@ -5,9 +5,6 @@ const groups = [
   { key: 'bg', title: 'Backgrounds' },
   { key: 'text', title: 'Text' },
   { key: 'border', title: 'Borders' },
-  { key: 'icon', title: 'Icons' },
-  { key: 'accent', title: 'Accents' },
-  { key: 'ruler', title: 'Ruler' },
 ] as const;
 
 const Colors = () => (
