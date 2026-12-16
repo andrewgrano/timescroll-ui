@@ -1,0 +1,379 @@
+import {
+  forwardRef,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type Ref,
+} from 'react';
+import {
+  formatDate,
+  getVisibleEvents,
+  type TimelineDate,
+  type TimelineEvent,
+} from './dates';
+import { useBrowserLayoutEffect, useSize, useSmoothZoom } from './hooks';
+import { getLayout, type Placement } from './layout';
+
+/** Zooming out further would leave nothing to see. */
+const MIN_ZOOM = 0.1;
+
+export type TimelineActions = {
+  /** Moves the keyboard focus to an event, such as when its card closes. */
+  focusEvent: (id: string) => void;
+};
+
+export type TimelineProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
+  /** In any order. The timeline sorts them. */
+  events: readonly TimelineEvent[];
+  /** The `id` of the selected event. The timeline scrolls to it when it changes. */
+  selectedId?: string | null;
+  /** Called with the `id` of an event when someone selects it. */
+  onSelectedIdChange: (id: string) => void;
+  /** `scaled` places events by date. `stacked` spaces them evenly. */
+  layout?: 'scaled' | 'stacked';
+  /** At 1 the whole timeline fits its height. At 2 it is twice as long, and scrolls. */
+  zoom?: number;
+  /** Where the timeline starts. Earlier events are hidden. Fits the events if left out. */
+  start?: TimelineDate;
+  /** Where the timeline ends. Later events are hidden. Fits the events if left out. */
+  end?: TimelineDate;
+  /** Draws a line from the selected event to the right edge, to meet a card beside it. */
+  showConnector?: boolean;
+  /** Gives the app `focusEvent`. */
+  actionsRef?: Ref<TimelineActions>;
+};
+
+const getDateText = ({ date, dateLabel }: TimelineEvent) => dateLabel ?? formatDate(date);
+
+/** The labels only have room for the year. */
+const getShortDate = ({ date, dateLabel }: TimelineEvent) =>
+  dateLabel ?? formatDate({ year: date.year });
+
+const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length));
+
+/** Fills the height of its parent. */
+export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
+  (
+    {
+      events,
+      selectedId = null,
+      onSelectedIdChange,
+      layout = 'scaled',
+      zoom = 1,
+      start,
+      end,
+      showConnector = false,
+      actionsRef,
+      className,
+      ...props
+    },
+    ref,
+  ) => {
+    const rootRef = useRef<HTMLDivElement>(null);
+    const statusRef = useRef<HTMLDivElement>(null);
+    useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
+
+    const { width, height, isMeasured } = useSize(rootRef);
+    const currentZoom = useSmoothZoom(Math.max(MIN_ZOOM, zoom), rootRef);
+    const visible = useMemo(
+      () => getVisibleEvents(events, { start, end }),
+      [events, start, end],
+    );
+    const { isNarrow, size, padding, leader, ticks, placements } = useMemo(
+      () =>
+        getLayout(visible, {
+          layout,
+          zoom: currentZoom,
+          availableSpace: height,
+          breadth: width,
+          start,
+          end,
+        }),
+      [visible, layout, currentZoom, height, width, start, end],
+    );
+
+    useKeepPlace(rootRef, visible, placements, selectedId, isMeasured);
+
+    // Runs after the one above, so the scroll position already fits the new layout.
+    const lastSelectedId = useRef<string | null>(null);
+    const hasMounted = useRef(false);
+    useBrowserLayoutEffect(() => {
+      // Where things go isn't final until the size is known.
+      if (!isMeasured) return;
+      const root = rootRef.current;
+      const isFirst = !hasMounted.current;
+      hasMounted.current = true;
+      if (!root || selectedId === lastSelectedId.current) return;
+      const index = visible.findIndex(({ id }) => id === selectedId);
+      const event = visible[index];
+      const label = placements[index]?.label;
+      // The event might be loaded later than the selection.
+      if (selectedId !== null && (!event || label === undefined)) return;
+      lastSelectedId.current = selectedId;
+      if (!event || label === undefined) {
+        if (statusRef.current) statusRef.current.textContent = '';
+        return;
+      }
+
+      const view = root.clientHeight;
+      const top = Math.max(0, label - view / 2);
+      const isInView =
+        label - padding * 2 >= root.scrollTop &&
+        label + padding * 2 <= root.scrollTop + view;
+      if (!isInView && top !== root.scrollTop) {
+        const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isZooming = currentZoom !== Math.max(MIN_ZOOM, zoom);
+        root.scrollTo({
+          top,
+          behavior: isFirst || isCalm || isZooming ? 'instant' : 'smooth',
+        });
+      }
+
+      // Someone who selects an event here already heard its name.
+      const hasFocus = getButtons(root)[index] === document.activeElement;
+      if (statusRef.current && !isFirst) {
+        statusRef.current.textContent = hasFocus
+          ? ''
+          : `${event.title}, ${getDateText(event)}`;
+      }
+    }, [selectedId, visible, placements, padding, currentZoom, zoom, isMeasured]);
+
+    const focusEvent = (index: number) => getButtons(rootRef.current)[index]?.focus();
+    useImperativeHandle(
+      actionsRef,
+      () => ({
+        focusEvent: (id) => {
+          const index = visible.findIndex((event) => event.id === id);
+          getButtons(rootRef.current)[index]?.focus();
+        },
+      }),
+      [visible],
+    );
+
+    // Only one event can be reached with Tab: the last one focused or selected.
+    const [tabStop, setTabStop] = useState(selectedId);
+    const [previousSelectedId, setPreviousSelectedId] = useState(selectedId);
+    if (selectedId !== previousSelectedId) {
+      setPreviousSelectedId(selectedId);
+      setTabStop(selectedId);
+    }
+    const tabStopId = [tabStop, selectedId, visible[0]?.id].find((id) =>
+      visible.some((event) => event.id === id),
+    );
+
+    const handleKeyDown = (keyEvent: KeyboardEvent, index: number) => {
+      if (keyEvent.altKey || keyEvent.ctrlKey || keyEvent.metaKey || keyEvent.shiftKey) {
+        return;
+      }
+      const last = visible.length - 1;
+      const target = {
+        ArrowUp: Math.max(0, index - 1),
+        ArrowDown: Math.min(last, index + 1),
+        Home: 0,
+        End: last,
+      }[keyEvent.key];
+      if (target === undefined) return;
+      keyEvent.preventDefault();
+      focusEvent(target);
+    };
+
+    const hasConnector = showConnector && !isNarrow;
+    const first = placements[0];
+    const last = placements.at(-1);
+    const years = ticks.filter(({ label }) => label);
+
+    return (
+      <div
+        ref={rootRef}
+        role="group"
+        aria-label="Timeline"
+        {...props}
+        className={['ts-timeline', className].filter(Boolean).join(' ')}
+        data-layout={layout}
+        data-narrow={isNarrow || undefined}
+        data-connector={hasConnector || undefined}
+      >
+        <div className="ts-timeline-content" style={{ height: size }}>
+          {layout === 'scaled' && (
+            <div
+              className="ts-timeline-years"
+              aria-hidden="true"
+              style={{ width: `${longest(years.map(({ label = '' }) => label))}ch` }}
+            >
+              {years.map(({ label, position }) => (
+                <span key={label} className="ts-timeline-year" style={{ top: position }}>
+                  {label}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="ts-timeline-track">
+            {layout === 'scaled' && (
+              <svg className="ts-timeline-ruler" aria-hidden="true">
+                <path
+                  className="ts-timeline-ticks"
+                  d={ticks
+                    .filter(({ label }) => !label)
+                    .map(({ position }) => `M9 ${position}H63`)
+                    .join('')}
+                />
+                <path
+                  className="ts-timeline-ticks"
+                  data-labeled=""
+                  d={years.map(({ position }) => `M2 ${position}H70`).join('')}
+                />
+              </svg>
+            )}
+            <div
+              className="ts-timeline-line"
+              style={
+                layout === 'stacked' && first && last
+                  ? { top: first.dot, height: last.dot - first.dot }
+                  : undefined
+              }
+            />
+            {visible.length > 0 && (
+              // Safari doesn't treat a list without bullets as a list unless it has the role.
+              <ol
+                className="ts-timeline-events"
+                role="list"
+                style={
+                  {
+                    '--ts-timeline-leader': `${leader}px`,
+                    '--ts-timeline-date': `${longest(visible.map(getShortDate))}ch`,
+                  } as CSSProperties
+                }
+              >
+                {visible.map((event, index) => {
+                  const placement = placements[index];
+                  if (!placement) return null;
+                  const isSelected = event.id === selectedId;
+                  return (
+                    <li
+                      key={event.id}
+                      className="ts-timeline-event"
+                      data-selected={isSelected || undefined}
+                      style={{ top: placement.label }}
+                    >
+                      <svg className="ts-timeline-leader" aria-hidden="true">
+                        <path d={getLeaderPath(placement, leader)} />
+                      </svg>
+                      <button
+                        type="button"
+                        className="ts-timeline-button"
+                        aria-current={isSelected || undefined}
+                        tabIndex={event.id === tabStopId ? 0 : -1}
+                        onClick={() => !isSelected && onSelectedIdChange(event.id)}
+                        onFocus={() => setTabStop(event.id)}
+                        onKeyDown={(keyEvent) => handleKeyDown(keyEvent, index)}
+                      >
+                        <svg
+                          className="ts-timeline-dot"
+                          viewBox="-9 -9 18 18"
+                          aria-hidden="true"
+                          style={{ marginTop: placement.dot - placement.label }}
+                        >
+                          <g className="ts-timeline-dot-idle">
+                            <circle r="6.5" />
+                            <circle r="4" />
+                            <circle r="1.5" />
+                          </g>
+                          <g className="ts-timeline-dot-selected">
+                            <circle r="8.25" />
+                            <circle r="3" />
+                          </g>
+                        </svg>
+                        <span className="ts-timeline-date" aria-hidden="true">
+                          {getShortDate(event)}
+                        </span>
+                        <span className="ts-timeline-label">{event.title}</span>
+                        <span className="ts-timeline-spoken">, {getDateText(event)}</span>
+                      </button>
+                      {isSelected && hasConnector && (
+                        <span className="ts-timeline-connector" />
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </div>
+        </div>
+        <div ref={statusRef} className="ts-timeline-status" role="status" />
+      </div>
+    );
+  },
+);
+Timeline.displayName = 'Timeline';
+
+const getButtons = (root: HTMLElement | null) => [
+  ...(root?.querySelectorAll<HTMLButtonElement>('.ts-timeline-button') ?? []),
+];
+
+/** Drawn from the height of the label, so 0 is level with it. */
+const getLeaderPath = ({ dot, label, turn }: Placement, leader: number) =>
+  turn === null ? `M0 ${dot - label}H${leader}` : `M0 ${dot - label}H${turn}V0H${leader}`;
+
+/**
+ * Keeps the same events on screen when the timeline changes length, such as after zooming or
+ * resizing. The selected event stays exactly where it is if it can be seen. If not, the event
+ * closest to the middle does.
+ */
+const useKeepPlace = (
+  rootRef: { readonly current: HTMLElement | null },
+  events: readonly TimelineEvent[],
+  placements: readonly Placement[],
+  selectedId: string | null,
+  isMeasured: boolean,
+) => {
+  // Remembered from before the change, because the browser moves the scroll position when the
+  // content gets shorter.
+  const scrollTop = useRef(0);
+  const before = useRef<Map<string, number>>(new Map());
+
+  useBrowserLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const remember = () => {
+      scrollTop.current = root.scrollTop;
+    };
+    root.addEventListener('scroll', remember, { passive: true });
+    return () => root.removeEventListener('scroll', remember);
+  }, [rootRef]);
+
+  useBrowserLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !isMeasured) return;
+    const now = new Map(
+      events.map(({ id }, index) => [id, placements[index]?.label ?? 0]),
+    );
+    const top = scrollTop.current;
+    const middle = top + root.clientHeight / 2;
+    const distance = (id: string) => Math.abs((before.current.get(id) ?? 0) - middle);
+    const shared = [...now.keys()].filter((id) => before.current.has(id));
+    const selectedIsInView =
+      selectedId !== null &&
+      shared.includes(selectedId) &&
+      distance(selectedId) <= root.clientHeight / 2;
+    const anchor = selectedIsInView
+      ? selectedId
+      : shared.reduce<string | undefined>(
+          (best, id) => (best === undefined || distance(id) < distance(best) ? id : best),
+          undefined,
+        );
+    if (anchor !== undefined) {
+      const moved = (now.get(anchor) ?? 0) - (before.current.get(anchor) ?? 0);
+      // Setting the scroll position stops a smooth scroll, so only do it when needed.
+      if (moved !== 0) {
+        root.scrollTop = top + moved;
+        scrollTop.current = root.scrollTop;
+      }
+    }
+    before.current = now;
+    // Only a new layout moves things. Selecting an event doesn't.
+  }, [events, placements, isMeasured]);
+};

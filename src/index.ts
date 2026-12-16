@@ -19,4 +19,5 @@ export {
   type TimelineDate,
   type TimelineEvent,
 } from './timeline/dates';
+export { Timeline, type TimelineActions, type TimelineProps } from './timeline/Timeline';
 export { getSuggestedZoom } from './timeline/suggestedZoom';
