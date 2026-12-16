@@ -12,7 +12,7 @@ export default {
       { message: 'Use a --ts- color token instead of a named color.' },
     ],
     'function-disallowed-list': [
-      ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'light-dark'],
+      ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch'],
       { message: 'Use a --ts- color token instead of a raw color.' },
     ],
     // Public class names and variables always start with ts-.

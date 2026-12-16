@@ -7,12 +7,12 @@ export default defineConfig({
     // Ship readable CSS, with light-dark() left as written.
     target: 'esnext',
     cssMinify: false,
+    cssCodeSplit: true,
     minify: false,
     lib: {
-      entry: 'src/index.ts',
+      // The CSS is its own entry, so the types don't refer to a file that isn't shipped.
+      entry: { index: 'src/index.ts', styles: 'src/styles/index.css' },
       formats: ['es'],
-      fileName: 'index',
-      cssFileName: 'styles',
     },
     rolldownOptions: {
       external: ['react', 'react-dom', 'react/jsx-runtime'],
@@ -20,6 +20,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    setupFiles: 'tests/setup.ts',
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
   },
 });
