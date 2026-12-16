@@ -13,9 +13,9 @@ type Story = StoryObj<typeof meta>;
 /** Icons take the color of the text around them. */
 export const AllIcons: Story = {
   render: () => (
-    <ul className="doc-grid">
+    <ul className="doc-icons">
       {Object.entries(icons).map(([name, Icon]) => (
-        <li className="doc-item" key={name}>
+        <li className="doc-icon" key={name}>
           <Icon />
           <span className="doc-name">{name}</span>
         </li>

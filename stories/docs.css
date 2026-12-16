@@ -70,6 +70,21 @@ body {
   background: var(--ts-bg-panel);
 }
 
+.doc-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: var(--ts-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-icon {
+  display: flex;
+  gap: var(--ts-space-3);
+  align-items: center;
+}
+
 .doc-swatch {
   flex: none;
   width: 48px;
