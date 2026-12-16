@@ -39,6 +39,8 @@ before changing how something works.
 - Values the app controls use a value and an `on…Change` pair: `page` and `onPageChange`.
 - Icons are separate components (`ShareIcon`), not `<Icon name="share" />`. They use
   `currentColor`.
+- Timeline math in `src/timeline` is plain functions with no React or DOM. Measure along the
+  timeline (`position`, `length`), not in `x` or `y`, so a horizontal layout can reuse it.
 - Don't add a component, prop or dependency without a clear need.
 
 ## Accessibility
