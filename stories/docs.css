@@ -64,7 +64,7 @@ body {
 
 .doc-row {
   display: grid;
-  grid-template-columns: 220px 64px 1fr;
+  grid-template-columns: 112px 36px minmax(0, 1fr);
   gap: var(--ts-space-4);
   align-items: center;
 }

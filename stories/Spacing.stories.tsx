@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { dimensionLabel, listTokens } from './tokens';
 
-const Scale = ({ group }: { group: 'space' | 'size' }) => (
+const Space = () => (
   <ul className="doc-list">
-    {listTokens(group).map(({ name, token }) => (
+    {listTokens('space').map(({ name, token }) => (
       <li className="doc-row" key={name}>
         <span className="doc-name">{name}</span>
         <span className="doc-note">{dimensionLabel(token)}</span>
@@ -27,11 +27,10 @@ const Radii = () => (
   </ul>
 );
 
-const meta = { title: 'Foundations/Spacing and size' } satisfies Meta;
+const meta = { title: 'Foundations/Spacing and radius' } satisfies Meta;
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Space: Story = { render: () => <Scale group="space" /> };
-export const Size: Story = { render: () => <Scale group="size" /> };
+export const Spacing: Story = { render: () => <Space /> };
 export const Radius: Story = { render: () => <Radii /> };

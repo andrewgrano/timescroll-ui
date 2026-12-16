@@ -11,8 +11,8 @@ before changing how something works.
 
 ## Styles
 
-- Use `--ts-` tokens for every color, font, space, radius and duration, and for shared
-  sizes. Never write a hex value or a named color.
+- Use `--ts-` tokens for every color, font, space, radius and duration. Never write a hex
+  value or a named color.
 - Prefer colors with a purpose (`--ts-text-primary`). Palette colors (`--ts-neutral-800`)
   don't change with the theme, so using one means choosing a color for both themes.
 - A color, size or text style only one component uses goes in its CSS, not in the tokens.
