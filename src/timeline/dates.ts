@@ -94,3 +94,16 @@ export const sortEvents = <Event extends TimelineEvent>(events: readonly Event[]
     .map((event) => ({ event, position: dateToNumber(event.date) }))
     .sort((a, b) => a.position - b.position)
     .map(({ event }) => event);
+
+/** The events a timeline shows, in order. Those before `start` or after `end` are left out. */
+export const getVisibleEvents = <Event extends TimelineEvent>(
+  events: readonly Event[],
+  { start, end }: { start?: TimelineDate; end?: TimelineDate } = {},
+) => {
+  const first = start ? dateToNumber(start) : -Infinity;
+  const last = end ? dateToNumber(end) : Infinity;
+  return sortEvents(events).filter(({ date }) => {
+    const moment = dateToNumber(date);
+    return moment >= first && moment <= last;
+  });
+};
