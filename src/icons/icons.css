@@ -1,0 +1,12 @@
+@layer timescroll {
+  .ts-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.1667;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
