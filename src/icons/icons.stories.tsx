@@ -1,6 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as icons from '.';
 
+/**
+ * Screen readers skip icons, because the text next to them usually says the same thing.
+ *
+ * If an icon stands alone and means something, give it a name:
+ *
+ * ```tsx
+ * <ShareIcon aria-label="Shared with your team" />
+ * ```
+ *
+ * In a button with no text, put the `aria-label` on the button instead.
+ */
 const meta = {
   title: 'Components/Icons',
   component: icons.ShareIcon,
@@ -22,9 +33,4 @@ export const AllIcons: Story = {
       ))}
     </ul>
   ),
-};
-
-/** Icons are hidden from screen readers unless you give them a name. */
-export const Named: Story = {
-  args: { 'aria-label': 'Shared with your team' },
 };
