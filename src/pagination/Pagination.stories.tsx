@@ -7,11 +7,15 @@ const Example = ({ page: firstPage, ...props }: PaginationProps) => {
   return <Pagination {...props} page={page} onPageChange={setPage} />;
 };
 
+/**
+ * Previous is disabled on the first page and Next on the last. They keep their place, and can
+ * still be reached with the keyboard.
+ */
 const meta = {
   title: 'Components/Pagination',
   component: Pagination,
   tags: ['autodocs'],
-  args: { page: 3, count: 7, onPageChange: () => {} },
+  args: { page: 1, count: 7, onPageChange: () => {} },
   render: (args) => (
     <div className="doc-narrow">
       <Example key={args.page} {...args} />
@@ -22,9 +26,4 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Middle: Story = {};
-
-/** Previous is disabled, but keeps its place and can still be reached with the keyboard. */
-export const FirstPage: Story = { args: { page: 1 } };
-
-export const LastPage: Story = { args: { page: 7 } };
+export const Playground: Story = {};
