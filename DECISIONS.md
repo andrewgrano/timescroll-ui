@@ -26,7 +26,8 @@ public, so renaming one is a breaking change.
 ## Styles sit in a cascade layer
 
 Everything is inside `@layer timescroll`. An app's normal CSS beats a layer, so nobody
-needs `!important` to override a component.
+needs `!important` to override a component. The cost is that an app's CSS reset beats it too,
+unless the reset is in an earlier layer. The docs explain how.
 
 ## Light and dark use `light-dark()`
 
@@ -55,6 +56,16 @@ are still variables there. They sit in a group called `component` and are not to
 
 Icons are drawn in `currentColor`, so an icon in a button always matches its label. There
 are no separate icon colors to keep in step.
+
+## A button without text is an icon button
+
+There is no `iconOnly` prop. Leaving out the text makes the button square, and TypeScript
+then requires an `aria-label`. One fact is stated once, so the two can't disagree.
+
+## Pagination keeps its count in place
+
+Previous is hidden on the first page and Next on the last. The count stays in the center so
+it doesn't jump. If the button someone pressed disappears, focus moves to the other one.
 
 ## Card has no width of its own
 
