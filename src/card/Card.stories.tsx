@@ -27,7 +27,7 @@ const description =
   'Confederate forces evacuate Richmond after Union troops break the Petersburg lines. Union soldiers enter the capital on the morning of April 3, and Lee surrenders at Appomattox six days later.';
 
 /** This card is 600px tall, so the body fills the space between the header and footer. */
-export const AllParts: Story = {
+export const FullExample: Story = {
   render: function Render() {
     const [page, setPage] = useState(3);
     return (
