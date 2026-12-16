@@ -69,8 +69,9 @@ export const BodyOnly: Story = {
 };
 
 /**
- * When the text is too long for the card, only the body scrolls. Add `tabIndex`, `role` and
- * a label so keyboard and screen reader users can reach it.
+ * When the text is too long for the card, only the body scrolls. Give `CardBody` a `tabIndex`,
+ * `role` and `aria-label`, as in this example, so people can scroll it with a keyboard and
+ * screen readers can announce it.
  */
 export const Scrolling: Story = {
   render: () => (
