@@ -1,0 +1,74 @@
+@layer timescroll {
+  .ts-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    gap: var(--ts-space-2);
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 var(--ts-space-3);
+    border: 0;
+    border-radius: var(--ts-radius-xs);
+    font: 500 var(--ts-font-size-xs) / 1.0909 var(--ts-font-mono);
+    letter-spacing: 0.1091em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--ts-duration-fast) var(--ts-ease-out);
+  }
+
+  .ts-button[data-icon-only] {
+    width: 32px;
+    min-height: 32px;
+    padding: 0;
+  }
+
+  .ts-button:focus-visible {
+    outline: 2px solid var(--ts-border-strong);
+    outline-offset: 2px;
+  }
+
+  .ts-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .ts-button[data-variant='primary'] {
+    background-color: light-dark(var(--ts-neutral-800), var(--ts-neutral-200));
+    color: light-dark(var(--ts-neutral-200), var(--ts-neutral-900));
+  }
+
+  .ts-button[data-variant='secondary'] {
+    border: 1px solid var(--ts-border-default);
+    background-color: light-dark(var(--ts-neutral-100), var(--ts-neutral-700));
+    color: var(--ts-text-primary);
+  }
+
+  /* Touch screens would leave the hover color on after a tap. */
+  @media (hover: hover) {
+    .ts-button[data-variant='primary']:hover:enabled {
+      background-color: light-dark(var(--ts-neutral-700), var(--ts-neutral-300));
+    }
+
+    .ts-button[data-variant='secondary']:hover:enabled {
+      background-color: light-dark(var(--ts-neutral-200), var(--ts-neutral-600));
+    }
+  }
+
+  .ts-button[data-variant='primary']:active:enabled {
+    background-color: light-dark(var(--ts-neutral-600), var(--ts-neutral-400));
+  }
+
+  .ts-button[data-variant='secondary']:active:enabled {
+    background-color: light-dark(var(--ts-neutral-300), var(--ts-neutral-800));
+  }
+
+  /* Windows high contrast removes backgrounds, so every button needs an edge. */
+  @media (forced-colors: active) {
+    .ts-button[data-variant] {
+      border: 1px solid;
+    }
+  }
+}
