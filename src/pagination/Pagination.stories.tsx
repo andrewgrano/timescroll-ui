@@ -24,7 +24,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Middle: Story = {};
 
-/** Previous is hidden, and the count stays in the same place. */
+/** Previous is disabled, but keeps its place and can still be reached with the keyboard. */
 export const FirstPage: Story = { args: { page: 1 } };
 
 export const LastPage: Story = { args: { page: 7 } };

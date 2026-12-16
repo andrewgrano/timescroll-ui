@@ -62,10 +62,11 @@ are no separate icon colors to keep in step.
 There is no `iconOnly` prop. Leaving out the text makes the button square, and TypeScript
 then requires an `aria-label`. One fact is stated once, so the two can't disagree.
 
-## Pagination keeps its count in place
+## Pagination disables its buttons at the ends
 
-Previous is hidden on the first page and Next on the last. The count stays in the center so
-it doesn't jump. If the button someone pressed disappears, focus moves to the other one.
+Previous is disabled on the first page and Next on the last. They aren't hidden, so nothing
+moves. They use `aria-disabled` instead of `disabled`, which would drop the keyboard focus of
+someone who just pressed one. Button styles both the same way.
 
 ## Card has no width of its own
 

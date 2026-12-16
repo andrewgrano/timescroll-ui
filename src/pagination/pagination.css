@@ -1,28 +1,24 @@
 @layer timescroll {
-  /* The outer columns are equal, so the count stays centered when a button is hidden. */
+  /* The outer columns are equal, so the count is centered even though Previous is wider. */
   .ts-pagination {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     gap: var(--ts-space-2);
     align-items: center;
-    min-height: 36px;
   }
 
   .ts-pagination-previous {
-    grid-column: 1;
     justify-self: start;
   }
 
   .ts-pagination-index {
     position: relative;
-    grid-column: 2;
     color: var(--ts-text-primary);
     font: 500 var(--ts-font-size-sm) / 1.3846 var(--ts-font-mono);
     white-space: nowrap;
   }
 
   .ts-pagination-next {
-    grid-column: 3;
     justify-self: end;
   }
 

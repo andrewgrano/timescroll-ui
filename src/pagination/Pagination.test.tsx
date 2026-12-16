@@ -6,69 +6,54 @@ import { Pagination } from './Pagination';
 
 const Example = ({ start, count }: { start: number; count: number }) => {
   const [page, setPage] = useState(start);
-  return (
-    <>
-      <button onClick={() => setPage(count)}>Jump to the end</button>
-      <Pagination page={page} count={count} onPageChange={setPage} />
-    </>
-  );
+  return <Pagination page={page} count={count} onPageChange={setPage} />;
 };
 
-const previous = () => screen.queryByRole('button', { name: 'Previous' });
-const next = () => screen.queryByRole('button', { name: 'Next' });
+const previous = () => screen.getByRole('button', { name: 'Previous' });
+const next = () => screen.getByRole('button', { name: 'Next' });
 
 describe('Pagination', () => {
   it('asks the app for the new page and does not change by itself', async () => {
     const user = userEvent.setup();
     const onPageChange = vi.fn();
     render(<Pagination page={3} count={7} onPageChange={onPageChange} />);
-    await user.click(next()!);
-    await user.click(previous()!);
+    await user.click(next());
+    await user.click(previous());
     expect(onPageChange.mock.calls).toEqual([[4], [2]]);
     expect(screen.getByText('3 / 7')).toBeInTheDocument();
   });
 
-  it('hides Previous on the first page and Next on the last', () => {
+  it('disables Previous on the first page and Next on the last', async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
     const { rerender } = render(
-      <Pagination page={1} count={2} onPageChange={() => {}} />,
+      <Pagination page={1} count={2} onPageChange={onPageChange} />,
     );
-    expect(previous()).not.toBeInTheDocument();
-    expect(next()).toBeInTheDocument();
+    expect(previous()).toHaveAttribute('aria-disabled', 'true');
+    expect(next()).toHaveAttribute('aria-disabled', 'false');
+    await user.click(previous());
 
-    rerender(<Pagination page={2} count={2} onPageChange={() => {}} />);
-    expect(previous()).toBeInTheDocument();
-    expect(next()).not.toBeInTheDocument();
+    rerender(<Pagination page={2} count={2} onPageChange={onPageChange} />);
+    expect(previous()).toHaveAttribute('aria-disabled', 'false');
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(next());
+
+    expect(onPageChange).not.toHaveBeenCalled();
   });
 
-  it('shows only the count when there is one page', () => {
+  it('disables both buttons when there is one page', () => {
     render(<Pagination page={1} count={1} onPageChange={() => {}} />);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(previous()).toHaveAttribute('aria-disabled', 'true');
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('keeps focus on the button between pages', async () => {
+  it('keeps focus on the button, even at the last page', async () => {
     const user = userEvent.setup();
-    render(<Example start={2} count={4} />);
-    next()!.focus();
-    await user.keyboard('{Enter}');
+    render(<Example start={1} count={3} />);
+    next().focus();
+    await user.keyboard('{Enter}{Enter}{Enter}{Enter}');
     expect(next()).toHaveFocus();
-  });
-
-  it('moves focus to the button that is left at either end', async () => {
-    const user = userEvent.setup();
-    render(<Example start={1} count={2} />);
-    next()!.focus();
-    await user.keyboard('{Enter}');
-    expect(previous()).toHaveFocus();
-    await user.keyboard('{Enter}');
-    expect(next()).toHaveFocus();
-  });
-
-  it('leaves focus alone when the app changes the page', async () => {
-    const user = userEvent.setup();
-    render(<Example start={1} count={4} />);
-    const jump = screen.getByRole('button', { name: 'Jump to the end' });
-    await user.click(jump);
-    expect(jump).toHaveFocus();
+    expect(screen.getByText('3 / 3')).toBeInTheDocument();
   });
 
   it('says the position in words', () => {

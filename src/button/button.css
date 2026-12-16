@@ -30,7 +30,8 @@
     outline-offset: 2px;
   }
 
-  .ts-button:disabled {
+  .ts-button:disabled,
+  .ts-button[aria-disabled='true'] {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -48,20 +49,20 @@
 
   /* Touch screens would leave the hover color on after a tap. */
   @media (hover: hover) {
-    .ts-button[data-variant='primary']:hover:enabled {
+    .ts-button[data-variant='primary']:hover:not(:disabled, [aria-disabled='true']) {
       background-color: light-dark(var(--ts-neutral-700), var(--ts-neutral-300));
     }
 
-    .ts-button[data-variant='secondary']:hover:enabled {
+    .ts-button[data-variant='secondary']:hover:not(:disabled, [aria-disabled='true']) {
       background-color: light-dark(var(--ts-neutral-200), var(--ts-neutral-600));
     }
   }
 
-  .ts-button[data-variant='primary']:active:enabled {
+  .ts-button[data-variant='primary']:active:not(:disabled, [aria-disabled='true']) {
     background-color: light-dark(var(--ts-neutral-600), var(--ts-neutral-400));
   }
 
-  .ts-button[data-variant='secondary']:active:enabled {
+  .ts-button[data-variant='secondary']:active:not(:disabled, [aria-disabled='true']) {
     background-color: light-dark(var(--ts-neutral-300), var(--ts-neutral-800));
   }
 
