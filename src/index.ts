@@ -13,3 +13,10 @@ export {
 } from './card/Card';
 export * from './icons';
 export { Pagination, type PaginationProps } from './pagination/Pagination';
+export {
+  formatDate,
+  sortEvents,
+  type TimelineDate,
+  type TimelineEvent,
+} from './timeline/dates';
+export { getSuggestedZoom } from './timeline/suggestedZoom';
