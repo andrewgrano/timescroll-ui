@@ -91,20 +91,38 @@ describe.each(['light', 'dark'] as const)('text contrast in the %s theme', (them
   });
 });
 
-// Button colors that are not tokens. Once Button exists, read these from its CSS instead.
+// Button's backgrounds are in its CSS, not in the tokens, so read them from there.
 describe('button text contrast', () => {
-  const buttons = [
-    ['primary', 'light', '--ts-neutral-200', [800, 700, 600]],
-    ['primary', 'dark', '--ts-neutral-900', [200, 300, 400]],
-    ['secondary', 'light', '--ts-text-primary', [100, 200, 300]],
-    ['secondary', 'dark', '--ts-text-primary', [700, 600, 800]],
-  ] as const;
+  const buttonCss = readFileSync('src/button/button.css', 'utf8');
 
-  const cases = buttons.flatMap(([variant, theme, text, steps]) =>
-    steps.map((step) => [variant, theme, text, `--ts-neutral-${step}`] as const),
-  );
+  /** Every light and dark pair a variant uses for one property. */
+  const pairs = (variant: string, property: string) =>
+    [...buttonCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(([, selector]) => selector?.includes(`data-variant='${variant}'`))
+      .flatMap(([, , body]) => [
+        ...(body ?? '').matchAll(
+          new RegExp(
+            `(?<![a-z-])${property}: light-dark\\(var\\((.+?)\\), var\\((.+?)\\)\\)`,
+            'g',
+          ),
+        ),
+      ])
+      .map(([, light = '', dark = '']) => ({ light, dark }));
 
-  it.each(cases)('%s in %s: %s on %s is at least 4.5:1', (_, theme, text, background) => {
+  const cases = (['light', 'dark'] as const).flatMap((theme) => [
+    ...pairs('primary', 'background-color').map(
+      (bg) => [theme, pairs('primary', 'color')[0]?.[theme] ?? '', bg[theme]] as const,
+    ),
+    ...pairs('secondary', 'background-color').map(
+      (bg) => [theme, '--ts-text-primary', bg[theme]] as const,
+    ),
+  ]);
+
+  it('finds the default, hover and pressed colors of both variants', () => {
+    expect(cases).toHaveLength(12);
+  });
+
+  it.each(cases)('%s: %s on %s is at least 4.5:1', (theme, text, background) => {
     expect(contrast(color(text, theme), valueOf(background))).toBeGreaterThanOrEqual(4.5);
   });
 });

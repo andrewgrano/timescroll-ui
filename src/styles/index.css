@@ -1,2 +1,6 @@
 /* Everything the package ships as `@timescroll/ui/styles.css`. */
 @import url('./tokens.css');
+@import url('../icons/icons.css');
+@import url('../button/button.css');
+@import url('../pagination/pagination.css');
+@import url('../card/card.css');

@@ -39,9 +39,7 @@ const Motion = () => {
   );
 };
 
-const meta = { title: 'Foundations/Motion', component: Motion } satisfies Meta<
-  typeof Motion
->;
+const meta = { title: 'Tokens/Motion', component: Motion } satisfies Meta<typeof Motion>;
 export default meta;
 
 export const DurationsAndEasing: StoryObj<typeof meta> = {};

@@ -31,6 +31,9 @@ before changing how something works.
 
 ## Components
 
+- Each component has its own directory in `src` with its code, CSS, stories and tests. Export
+  it from `src/index.ts` and add its CSS to `src/styles/index.css`.
+
 - Pass native HTML props, `className`, `style` and `ref` through to the root element.
 - Support React 18 and 19, so use `forwardRef`.
 - Values the app controls use a value and an `on…Change` pair: `page` and `onPageChange`.
@@ -42,5 +45,6 @@ before changing how something works.
 
 - Everything works with a keyboard and has a visible focus style.
 - Icon-only buttons need an `aria-label`.
-- Text contrast is at least 4.5:1 in both themes. `tests/tokens.test.ts` checks it.
+- Text contrast is at least 4.5:1 in both themes. `tests/tokens.test.ts` checks the tokens
+  and Button's colors. Extend it when a component has colors of its own.
 - Movement uses the duration tokens, which become 0 when reduced motion is on.

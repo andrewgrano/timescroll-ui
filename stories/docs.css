@@ -4,6 +4,30 @@ body {
   color: var(--ts-text-primary);
 }
 
+.doc-canvas {
+  padding: var(--ts-space-6);
+  background: var(--ts-bg-stage);
+}
+
+.doc-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ts-space-4);
+  align-items: center;
+}
+
+.doc-narrow {
+  width: min(400px, 100%);
+}
+
+.doc-tall {
+  height: 600px;
+}
+
+.doc-short {
+  height: 360px;
+}
+
 .doc-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -44,6 +68,21 @@ body {
   border: 1px solid var(--ts-border-default);
   border-radius: var(--ts-radius-xs);
   background: var(--ts-bg-panel);
+}
+
+.doc-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: var(--ts-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-icon {
+  display: flex;
+  gap: var(--ts-space-3);
+  align-items: center;
 }
 
 .doc-swatch {

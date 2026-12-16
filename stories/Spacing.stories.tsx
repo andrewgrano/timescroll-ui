@@ -27,7 +27,7 @@ const Radii = () => (
   </ul>
 );
 
-const meta = { title: 'Foundations/Spacing and radius' } satisfies Meta;
+const meta = { title: 'Tokens/Spacing and radius' } satisfies Meta;
 export default meta;
 
 type Story = StoryObj<typeof meta>;

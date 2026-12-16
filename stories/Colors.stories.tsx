@@ -53,9 +53,7 @@ const Colors = () => (
   </div>
 );
 
-const meta = { title: 'Foundations/Colors', component: Colors } satisfies Meta<
-  typeof Colors
->;
+const meta = { title: 'Tokens/Colors', component: Colors } satisfies Meta<typeof Colors>;
 export default meta;
 
 export const AllColors: StoryObj<typeof meta> = {};
