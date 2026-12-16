@@ -13,7 +13,12 @@ const rawTokens = JSON.parse(
 const round = (n) => Number(n.toFixed(4));
 const px = (dimension) => `${dimension.value}px`;
 const rem = (dimension) => `${round(dimension.value / REM)}rem`;
-const varName = (path) => `--ts-${path.join('-')}`;
+/** Builds a variable name. Palette colors drop the group: color.neutral.800 is --ts-neutral-800. */
+const varName = (path) =>
+  `--ts-${(path[0] === 'color' ? path.slice(1) : path).join('-')}`;
+
+/** Turns a reference such as "{color.neutral.900}" into "var(--ts-neutral-900)". */
+const varReference = (reference) => `var(${varName(reference.slice(1, -1).split('.'))})`;
 
 const fontFamily = (families) =>
   families.map((name) => (name.includes(' ') ? `"${name}"` : name)).join(', ');
@@ -36,12 +41,21 @@ const declarations = (token) => {
 
   switch (token.$type) {
     case 'color': {
-      // The raw palette stays private, so nothing can skip the semantic colors.
-      if (group === 'color') return [];
+      // Palette colors are the same in both themes.
+      if (group === 'color') return [[name, value]];
+      const light = token.original.$value;
       const dark = token.original.$extensions?.[DARK];
       if (!dark) throw new Error(`${token.path.join('.')} has no dark value`);
-      const darkValue = readReference(dark);
-      return [[name, value === darkValue ? value : `light-dark(${value}, ${darkValue})`]];
+      // Throws if either color is missing from the palette.
+      [light, dark].forEach(readReference);
+      return [
+        [
+          name,
+          light === dark
+            ? varReference(light)
+            : `light-dark(${varReference(light)}, ${varReference(dark)})`,
+        ],
+      ];
     }
     case 'dimension':
       // Text sizes use rem so they follow the reader's browser font size.
@@ -51,11 +65,12 @@ const declarations = (token) => {
     case 'typography': {
       const raw = token.original.$value;
       const size = readReference(raw.fontSize);
-      const family = varName(raw.fontFamily.slice(1, -1).split('.'));
-      const sizeVar = varName(raw.fontSize.slice(1, -1).split('.'));
       const lineHeight = round(raw.lineHeight.value / size.value);
       const result = [
-        [name, `${raw.fontWeight} var(${sizeVar}) / ${lineHeight} var(${family})`],
+        [
+          name,
+          `${raw.fontWeight} ${varReference(raw.fontSize)} / ${lineHeight} ${varReference(raw.fontFamily)}`,
+        ],
       ];
       // The CSS `font` shorthand cannot hold letter spacing, so it gets its own variable.
       if (raw.letterSpacing.value !== 0) {

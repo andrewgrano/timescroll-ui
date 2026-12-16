@@ -26,11 +26,12 @@ Each color variable holds both values, which matches how the colors are set up i
 The system setting decides by default and `data-theme` overrides it on any element, so no
 theme provider is needed. The cost is that browsers from before mid-2024 are not supported.
 
-## The raw palette is private
+## The palette is public, but purpose colors come first
 
-`neutral.500` and the other raw colors are in `tokens.json` but not in the CSS. Only
-colors with a purpose, such as `--ts-text-secondary`, are available. A component cannot
-pick a color that ignores the theme.
+Palette colors such as `--ts-neutral-800` are in the CSS, so an app can use an exact shade.
+They are the same in both themes. Colors with a purpose, such as `--ts-text-primary`, point
+to a palette color for each theme, so they are the better choice in most cases. The cost is
+that palette names are public, so renaming or removing one is a breaking change.
 
 ## Text is sized in rem, everything else in px
 

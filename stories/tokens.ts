@@ -27,7 +27,8 @@ export const listTokens = (group: keyof typeof tokens): TokenRow[] => {
         return isLeaf(child)
           ? [
               {
-                name: `--ts-${next.join('-')}`,
+                // Palette variables leave out the group: --ts-neutral-800.
+                name: `--ts-${(group === 'color' ? next.slice(1) : next).join('-')}`,
                 label: next.slice(1).join('/'),
                 token: child,
               },

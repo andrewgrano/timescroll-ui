@@ -12,8 +12,8 @@ const valueOf = (name: string) => {
 
 /** Returns the hex value of a color token in one theme. */
 const color = (name: string, theme: 'light' | 'dark') => {
-  const hexes = valueOf(name).match(/#[0-9a-f]{6}/g) ?? [];
-  return (theme === 'dark' ? hexes.at(-1) : hexes[0]) ?? '';
+  const palette = valueOf(name).match(/--ts-[a-z]+-\d+/g) ?? [];
+  return valueOf((theme === 'dark' ? palette.at(-1) : palette[0]) ?? name);
 };
 
 const luminance = (hex: string) => {
@@ -29,13 +29,19 @@ const contrast = (a: string, b: string) => {
 };
 
 describe('generated CSS', () => {
-  it('keeps the raw palette private', () => {
-    expect(css).not.toContain('--ts-color-');
-    expect(Object.keys(tokens.color)).toContain('neutral');
+  it('includes every palette color', () => {
+    const { neutral, brass, red } = tokens.color;
+    for (const [ramp, steps] of Object.entries({ neutral, brass, red })) {
+      for (const [step, { $value }] of Object.entries(steps)) {
+        expect(valueOf(`--ts-${ramp}-${step}`)).toBe($value);
+      }
+    }
   });
 
-  it('gives colors a light and a dark value', () => {
-    expect(valueOf('--ts-text-primary')).toBe('light-dark(#121416, #f2ede4)');
+  it('gives purpose colors a light and a dark value', () => {
+    expect(valueOf('--ts-text-primary')).toBe(
+      'light-dark(var(--ts-neutral-800), var(--ts-neutral-200))',
+    );
   });
 
   it('sizes text in rem so it follows the browser font size', () => {

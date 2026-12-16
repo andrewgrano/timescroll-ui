@@ -6,12 +6,14 @@ body {
 
 .doc-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ts-space-10);
   font: var(--ts-type-body);
 }
 
 .doc-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ts-space-4);
 }
 
@@ -20,9 +22,14 @@ body {
   font: var(--ts-type-title);
 }
 
+.doc-intro {
+  max-width: 60ch;
+  margin: 0;
+}
+
 .doc-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: var(--ts-space-3);
   margin: 0;
   padding: 0;
