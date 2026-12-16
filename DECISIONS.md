@@ -83,6 +83,27 @@ stay crisp.
 In dark, `--ts-text-muted` reaches 4.41:1 on `--ts-bg-subtle`, just short of the 4.5:1
 minimum. Use it only on `--ts-bg-stage` and `--ts-bg-panel`.
 
+## Dates are plain objects, not `Date`
+
+A date is `{ year, month, day }`, and only the year is required. JavaScript's `Date` can't say
+"sometime in 1865" and makes BC years awkward. Here the parts that are filled in show how exact
+a date is. BC years are negative and there is no year 0, as in history books.
+
+A date that can't exist throws an error. A wrong date placed quietly on a timeline is harder to
+notice. February 29 is allowed in every year, because old calendars had leap years ours doesn't.
+
+## Crowded labels move, dots don't
+
+A dot always marks the true date. When labels would overlap they move apart, and a bent line
+joins each one to its dot. Labels move as little as possible in total, and the lines never
+cross. Tests check both on thousands of made-up timelines, and compare the result with the
+Figma design.
+
+## Ticks count in 1, 2 and 5
+
+Labeled ticks are 1, 2 or 5 years apart, or those numbers times 10, 100 and so on. Zooming
+picks the step that keeps them readable. Between single years the short ticks are months.
+
 ## Only what Studio needs in the first version
 
 Version 1 covers browsing a timeline. These are left for later:

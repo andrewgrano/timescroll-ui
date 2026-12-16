@@ -1,0 +1,118 @@
+import { dateToNumber, formatDate, yearToNumber, type TimelineDate } from './dates';
+
+/** The first and last moment on a timeline, as numbers from `dateToNumber`. */
+export type TimelineRange = { start: number; end: number };
+
+export type Tick = {
+  /** Pixels from the start of the timeline. */
+  position: number;
+  /** Only the longer ticks have one. */
+  label?: string;
+};
+
+/** The space between ticks with a label is at least this many pixels. */
+const MIN_LABEL_SPACE = 80;
+
+/** Rounds up to a step that is easy to count in: 1, 2, 5, 10, 20, 50 and so on. */
+const roundStep = (years: number) => {
+  if (years <= 1) return 1;
+  const power = 10 ** Math.floor(Math.log10(years));
+  const step = [1, 2, 5, 10].find((size) => size * power >= years) ?? 10;
+  return step * power;
+};
+
+/**
+ * Where a multiple of the step falls. People count back from 1 BC and forward from AD 1, so
+ * steps of 100 are 200 BC, 100 BC, AD 1, AD 100. AD 1 stands in for the missing year 0.
+ */
+const stepToYear = (index: number, step: number) => index * step || 1;
+const stepToNumber = (index: number, step: number) =>
+  yearToNumber(stepToYear(index, step));
+
+/** The last step at or before a moment. */
+const stepBefore = (moment: number, step: number) => {
+  const index = Math.floor(moment / step);
+  return stepToNumber(index, step) > moment ? index - 1 : index;
+};
+
+/** The first step at or after a moment. */
+const stepAfter = (moment: number, step: number) => {
+  const index = stepBefore(moment, step);
+  return stepToNumber(index, step) === moment ? index : index + 1;
+};
+
+/**
+ * The range that fits every date, rounded out to even years. `start` and `end` replace either
+ * side. Returns null when there is nothing to show.
+ */
+export const getRange = (
+  dates: readonly TimelineDate[],
+  { start, end }: { start?: TimelineDate; end?: TimelineDate } = {},
+): TimelineRange | null => {
+  const moments = [...dates, ...(start ? [start] : []), ...(end ? [end] : [])]
+    .map(dateToNumber)
+    .sort((a, b) => a - b);
+  const first = moments[0];
+  const last = moments.at(-1);
+  if (first === undefined || last === undefined) return null;
+
+  const step = roundStep((last - first) / 20);
+  const startIndex = stepBefore(first, step);
+  const endIndex = stepAfter(last, step);
+  // A single date needs some room around it.
+  const isPoint = startIndex === endIndex;
+  const range = {
+    start: start
+      ? dateToNumber(start)
+      : stepToNumber(startIndex - (isPoint ? 1 : 0), step),
+    end: end ? dateToNumber(end) : stepToNumber(endIndex + (isPoint ? 1 : 0), step),
+  };
+  if (range.end <= range.start) {
+    throw new RangeError('The end of a timeline has to be after its start.');
+  }
+  return range;
+};
+
+/** Pixels from the start of the timeline, which is `length` pixels long. */
+export const getPosition = (
+  moment: number,
+  { start, end }: TimelineRange,
+  length: number,
+) => ((moment - start) / (end - start)) * length;
+
+const multiplesInRange = ({ start, end }: TimelineRange, step: number) => {
+  const years = new Set<number>();
+  for (let index = stepAfter(start, step); index <= stepBefore(end, step); index += 1) {
+    years.add(stepToYear(index, step));
+  }
+  return [...years];
+};
+
+/** The ticks along a timeline. Zooming in changes the length, which changes the steps. */
+export const getTicks = (range: TimelineRange, length: number): Tick[] => {
+  if (length <= 0) return [];
+  const step = roundStep((MIN_LABEL_SPACE * (range.end - range.start)) / length);
+  const toTick = (moment: number) => ({ position: getPosition(moment, range, length) });
+
+  const labeled = multiplesInRange(range, step);
+  const ticks: Tick[] = labeled.map((year) => ({
+    ...toTick(yearToNumber(year)),
+    label: formatDate({ year }),
+  }));
+
+  if (step === 1) {
+    // Between single years, the short ticks are months.
+    for (let year = Math.floor(range.start); year <= range.end; year += 1) {
+      for (let month = 2; month <= 12; month += 1) {
+        const moment = dateToNumber({ year: year > 0 ? year : year - 1, month });
+        if (moment >= range.start && moment <= range.end) ticks.push(toTick(moment));
+      }
+    }
+  } else {
+    const isLabeled = new Set(labeled);
+    for (const year of multiplesInRange(range, Math.max(1, step / 10))) {
+      if (!isLabeled.has(year)) ticks.push(toTick(yearToNumber(year)));
+    }
+  }
+  return ticks.sort((a, b) => a.position - b.position);
+};
