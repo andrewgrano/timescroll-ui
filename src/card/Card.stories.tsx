@@ -3,6 +3,16 @@ import { useState } from 'react';
 import { Pagination } from '../pagination/Pagination';
 import { Card, CardBody, CardFooter, CardHeader, CardTitle } from './Card';
 
+/**
+ * A card is built from these parts. Use only the ones you need:
+ *
+ * - `CardHeader` has a title, an optional line above it, and an optional close button.
+ * - `CardBody` holds the content, and scrolls if there is too much to fit.
+ * - `CardTitle` goes in the body. It has a large heading, with optional details under it.
+ * - `CardFooter` stays at the bottom, for actions or `Pagination`.
+ *
+ * A card fills the width of its parent.
+ */
 const meta = {
   title: 'Components/Card',
   component: Card,
@@ -16,28 +26,28 @@ type Story = StoryObj<typeof meta>;
 const description =
   'Confederate forces evacuate Richmond after Union troops break the Petersburg lines. Union soldiers enter the capital on the morning of April 3, and Lee surrenders at Appomattox six days later.';
 
-const EventCard = () => {
-  const [page, setPage] = useState(3);
-  return (
-    <Card className="doc-narrow doc-tall">
-      <CardHeader eyebrow="1775 — 1865" title="American Conflicts" onClose={() => {}} />
-      <CardBody>
-        <CardTitle meta="April 3, 1865" secondaryMeta="161 years ago">
-          The Fall of Richmond
-        </CardTitle>
-        <p>{description}</p>
-      </CardBody>
-      <CardFooter>
-        <Pagination page={page} count={7} onPageChange={setPage} />
-      </CardFooter>
-    </Card>
-  );
+/** This card is 600px tall, so the body fills the space between the header and footer. */
+export const AllParts: Story = {
+  render: function Render() {
+    const [page, setPage] = useState(3);
+    return (
+      <Card className="doc-narrow doc-tall">
+        <CardHeader eyebrow="1775 — 1865" title="American Conflicts" onClose={() => {}} />
+        <CardBody>
+          <CardTitle meta="April 3, 1865" secondaryMeta="161 years ago">
+            The Fall of Richmond
+          </CardTitle>
+          <p>{description}</p>
+        </CardBody>
+        <CardFooter>
+          <Pagination page={page} count={7} onPageChange={setPage} />
+        </CardFooter>
+      </Card>
+    );
+  },
 };
 
-/** Every part. This one is 600px tall, so the body fills the space in the middle. */
-export const Event: Story = { render: () => <EventCard /> };
-
-/** Each part is optional. A card fills its parent and is as tall as its content. */
+/** Without a height, a card is as tall as its content. */
 export const BodyOnly: Story = {
   render: () => (
     <Card>
