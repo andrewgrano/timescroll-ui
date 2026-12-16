@@ -104,6 +104,37 @@ Figma design.
 Labeled ticks are 1, 2 or 5 years apart, or those numbers times 10, 100 and so on. Zooming
 picks the step that keeps them readable. Between single years the short ticks are months.
 
+## The app controls the timeline
+
+The app holds the zoom and the selected event, and passes them in. Zoom buttons, `Pagination`
+and a card can then all work with the same values. Timeline never opens a card or changes
+layout by itself. It only does what depends on its own size, such as shorter lines in a narrow
+space.
+
+## The selected event stays put while zooming
+
+Zooming changes the length of the timeline, so something has to move. The selected event keeps
+its place on screen if it can be seen. If not, the event closest to the middle does. The scroll
+position has to change along with the length, which CSS can't animate, so this is the one
+animation done in JavaScript. It still uses the duration token and respects reduced motion.
+
+## A timeline is a list of buttons with one Tab stop
+
+Pressing Tab through every event to get past a long timeline would be tiring. The arrow keys
+move between events instead. Screen readers hear a numbered list, with the full date of each
+event. Ticks and years are hidden from them, because the dates already say it.
+
+## Labels show the year
+
+A full date on every label makes the timeline hard to scan, so labels show the year and the
+card shows the rest. When the year isn't enough, such as for events in the same month, the app
+can set `dateLabel`.
+
+## The scrollbar moves to the left beside a card
+
+The connector has to reach the card, and a scrollbar on the right would leave a gap. With
+`showConnector` on, the scrollbar is on the left.
+
 ## Only what Studio needs in the first version
 
 Version 1 covers browsing a timeline. These are left for later:

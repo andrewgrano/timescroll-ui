@@ -2,8 +2,7 @@
 
 A React design system for building timelines.
 
-> **Early development.** The design tokens, Button, icons, Card and Pagination are ready.
-> Timeline is next. Nothing is published to npm yet.
+> **Early development.** The components are ready. Nothing is published to npm yet.
 
 Designed and directed by [andrewgrano](https://github.com/andrewgrano), built with Claude
 Code. The reasoning behind the main choices is in [DECISIONS.md](./DECISIONS.md).
@@ -20,10 +19,31 @@ Code. The reasoning behind the main choices is in [DECISIONS.md](./DECISIONS.md)
 ## Use
 
 ```tsx
-import { Button, ShareIcon } from '@timescroll/ui';
+import { useState } from 'react';
+import { Timeline } from '@timescroll/ui';
 import '@timescroll/ui/styles.css';
 
-<Button leadingIcon={<ShareIcon />}>Share</Button>;
+const events = [
+  {
+    id: 'caesar',
+    title: 'Assassination of Caesar',
+    date: { year: -44, month: 3, day: 15 },
+  },
+  { id: 'vesuvius', title: 'Eruption of Vesuvius', date: { year: 79 } },
+];
+
+const App = () => {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  return (
+    <div style={{ height: 600 }}>
+      <Timeline
+        events={events}
+        selectedId={selectedId}
+        onSelectedIdChange={setSelectedId}
+      />
+    </div>
+  );
+};
 ```
 
 ## Develop
