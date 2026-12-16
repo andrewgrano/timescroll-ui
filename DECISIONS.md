@@ -8,6 +8,10 @@ Why TimeScroll UI works the way it does. Newest decisions go at the bottom.
 then reviewed, tested and versioned like any other code. Style Dictionary turns the file
 into CSS variables. It is free and runs locally.
 
+Nothing syncs the two automatically. The tokens are few and rarely change, so updating Figma
+by hand in the same round of work is simpler than running a sync tool. Each Figma variable
+shows its CSS name in Dev Mode.
+
 ## Plain CSS with a prefix
 
 Components use ordinary class names such as `.ts-button`. CSS Modules would prevent name
@@ -40,7 +44,8 @@ that component's CSS. A color is written as a light and dark pair of palette col
 keeps the token list short. The five text styles are the exception: only some are shared so
 far, but apps need them for their own headings and text.
 
-Figma still has variables and styles for these values, so some have no match in the code.
+Figma can only switch a color between light and dark through a variable, so a few of these
+are still variables there. They sit in a group called `component` and are not tokens.
 
 ## Icons take the color of their text
 
