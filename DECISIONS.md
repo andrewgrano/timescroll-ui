@@ -8,6 +8,10 @@ Why TimeScroll UI works the way it does. Newest decisions go at the bottom.
 then reviewed, tested and versioned like any other code. Style Dictionary turns the file
 into CSS variables. It is free and runs locally.
 
+The file follows the Design Tokens Community Group format (2025.10), so other token tools can
+read it. The one custom part is each color's dark value, kept in `$extensions`. The format
+has its own way to describe themes, but it needs extra files for what is one value per color.
+
 Nothing syncs the two automatically. The tokens are few and rarely change, so updating Figma
 by hand in the same round of work is simpler than running a sync tool. Each Figma variable
 shows its CSS name in Dev Mode.

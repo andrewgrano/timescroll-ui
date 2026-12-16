@@ -17,6 +17,8 @@ before changing how something works.
   don't change with the theme, so using one means choosing a color for both themes.
 - A color, size or text style only one component uses goes in its CSS, not in the tokens.
   Write colors as a pair: `light-dark(var(--ts-neutral-700), var(--ts-neutral-300))`.
+- `tokens.json` follows the Design Tokens Community Group format (2025.10). Write palette
+  colors with both `components` and `hex`.
 - When a token changes, update Figma to match, including the variable's CSS name, and
   compare the values. If you can't reach Figma, say so.
 - If a token is missing, ask before adding one. Keep the set small.

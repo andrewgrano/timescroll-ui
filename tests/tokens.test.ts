@@ -33,8 +33,24 @@ describe('generated CSS', () => {
     const { neutral, brass, red } = tokens.color;
     for (const [ramp, steps] of Object.entries({ neutral, brass, red })) {
       for (const [step, { $value }] of Object.entries(steps)) {
-        expect(valueOf(`--ts-${ramp}-${step}`)).toBe($value);
+        expect(valueOf(`--ts-${ramp}-${step}`)).toBe($value.hex);
       }
+    }
+  });
+
+  it('keeps the two ways each palette color is written in step', () => {
+    const { neutral, brass, red } = tokens.color;
+    for (const { $value } of [neutral, brass, red].flatMap((ramp) =>
+      Object.values(ramp),
+    )) {
+      const hex = $value.components
+        .map((part) =>
+          Math.round(part * 255)
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('');
+      expect(`#${hex}`).toBe($value.hex);
     }
   });
 

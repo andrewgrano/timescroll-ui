@@ -42,7 +42,7 @@ const declarations = (token) => {
   switch (token.$type) {
     case 'color': {
       // Palette colors are the same in both themes.
-      if (group === 'color') return [[name, value]];
+      if (group === 'color') return [[name, value.hex]];
       const light = token.original.$value;
       const dark = token.original.$extensions?.[DARK];
       if (!dark) throw new Error(`${token.path.join('.')} has no dark value`);
@@ -64,12 +64,18 @@ const declarations = (token) => {
       return [[name, fontFamily(value)]];
     case 'typography': {
       const raw = token.original.$value;
-      const size = readReference(raw.fontSize);
-      const lineHeight = round(raw.lineHeight.value / size.value);
+      // Throws if the font size is missing.
+      readReference(raw.fontSize);
+      // The CSS `font` shorthand cannot hold letter spacing.
+      if (raw.letterSpacing.value !== 0) {
+        throw new Error(
+          `${token.path.join('.')} has letter spacing, which has no CSS output`,
+        );
+      }
       return [
         [
           name,
-          `${raw.fontWeight} ${varReference(raw.fontSize)} / ${lineHeight} ${varReference(raw.fontFamily)}`,
+          `${raw.fontWeight} ${varReference(raw.fontSize)} / ${raw.lineHeight} ${varReference(raw.fontFamily)}`,
         ],
       ];
     }

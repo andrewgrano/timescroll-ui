@@ -18,7 +18,9 @@ const isLeaf = (node: unknown): node is Leaf =>
   typeof node === 'object' && node !== null && '$value' in node;
 
 /** Lists every token in one top-level group of tokens.json. */
-export const listTokens = (group: keyof typeof tokens): TokenRow[] => {
+export const listTokens = (
+  group: Exclude<keyof typeof tokens, '$schema'>,
+): TokenRow[] => {
   const walk = (node: object, path: string[]): TokenRow[] =>
     Object.entries(node)
       .filter(([key]) => !key.startsWith('$'))
@@ -41,6 +43,8 @@ export const listTokens = (group: keyof typeof tokens): TokenRow[] => {
 /** Turns "{color.neutral.900}" into "neutral 900". */
 export const referenceLabel = (reference: string) =>
   reference.replace(/^\{color\.|\}$/g, '').replace('.', ' ');
+
+export const hexOf = (token: Leaf) => (token.$value as { hex: string }).hex;
 
 export const dimensionLabel = (token: Leaf) => {
   const { value, unit } = token.$value as { value: number; unit: string };

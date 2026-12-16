@@ -14,7 +14,8 @@ Code. The reasoning behind the main choices is in [DECISIONS.md](./DECISIONS.md)
 - **Easy to customize.** Every style sits in a cascade layer, so your own CSS always wins.
 - **Light and dark built in.** It follows the system setting, or you can set `data-theme`.
 - **Tokens come first.** [`tokens/tokens.json`](./tokens/tokens.json) is the single source
-  for color, type, spacing and motion.
+  for color, type, spacing and motion. It follows the
+  [Design Tokens Community Group format](https://www.designtokens.org/).
 
 ## Develop
 

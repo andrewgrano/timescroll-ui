@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { listTokens, referenceLabel } from './tokens';
+import { hexOf, listTokens, referenceLabel } from './tokens';
 
 const groups = [
   { key: 'bg', title: 'Backgrounds' },
@@ -21,7 +21,7 @@ const Colors = () => (
             <span className="doc-swatch" style={{ background: `var(${name})` }} />
             <div>
               <div className="doc-name">{name}</div>
-              <div className="doc-note">{String(token.$value)}</div>
+              <div className="doc-note">{hexOf(token)}</div>
               {token.$description && <div className="doc-note">{token.$description}</div>}
             </div>
           </li>
