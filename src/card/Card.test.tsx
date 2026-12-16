@@ -10,9 +10,7 @@ describe('Card', () => {
       <Card>
         <CardHeader eyebrow="1775 — 1865" title="American Conflicts" />
         <CardBody>
-          <CardTitle meta="April 3, 1865" secondaryMeta="161 years ago">
-            The Fall of Richmond
-          </CardTitle>
+          <CardTitle subtitle="April 3, 1865">The Fall of Richmond</CardTitle>
         </CardBody>
       </Card>,
     );
@@ -22,9 +20,6 @@ describe('Card', () => {
     expect(
       screen.getByRole('heading', { level: 3, name: 'The Fall of Richmond' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('April 3, 1865').parentElement).toHaveTextContent(
-      'April 3, 1865 161 years ago',
-    );
   });
 
   it('has a close button only when the app can close it', async () => {
@@ -38,9 +33,12 @@ describe('Card', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('leaves out the meta line when there is nothing to show', () => {
-    const { container } = render(<CardTitle>The Fall of Richmond</CardTitle>);
-    expect(container.querySelector('.ts-card-meta')).not.toBeInTheDocument();
+  it('shows a subtitle only when there is one', () => {
+    const { container, rerender } = render(<CardTitle>The Fall of Richmond</CardTitle>);
+    expect(container.querySelector('.ts-card-subtitle')).not.toBeInTheDocument();
+
+    rerender(<CardTitle subtitle="April 3, 1865">The Fall of Richmond</CardTitle>);
+    expect(screen.getByText('April 3, 1865')).toHaveClass('ts-card-subtitle');
   });
 
   it('passes class names and the ref to every part', () => {

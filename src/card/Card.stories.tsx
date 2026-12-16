@@ -8,7 +8,7 @@ import { Card, CardBody, CardFooter, CardHeader, CardTitle } from './Card';
  *
  * - `CardHeader` has a title, an optional line above it, and an optional close button.
  * - `CardBody` holds the content, and scrolls if there is too much to fit.
- * - `CardTitle` goes in the body. It has a large heading, with optional details under it.
+ * - `CardTitle` goes in the body. It has a large heading, with an optional subtitle.
  * - `CardFooter` stays at the bottom, for actions or `Pagination`.
  *
  * A card fills the width of its parent.
@@ -26,7 +26,10 @@ type Story = StoryObj<typeof meta>;
 const description =
   'Confederate forces evacuate Richmond after Union troops break the Petersburg lines. Union soldiers enter the capital on the morning of April 3, and Lee surrenders at Appomattox six days later.';
 
-/** This card is 600px tall, so the body fills the space between the header and footer. */
+/**
+ * This card is 600px tall, so the body fills the space between the header and footer. The
+ * subtitle is usually plain text, but it can have its own styles, as it does here.
+ */
 export const FullExample: Story = {
   render: function Render() {
     const [page, setPage] = useState(3);
@@ -34,7 +37,14 @@ export const FullExample: Story = {
       <Card className="doc-narrow doc-tall">
         <CardHeader eyebrow="1775 — 1865" title="American Conflicts" onClose={() => {}} />
         <CardBody>
-          <CardTitle meta="April 3, 1865" secondaryMeta="161 years ago">
+          <CardTitle
+            subtitle={
+              <>
+                April 3, 1865 •{' '}
+                <span style={{ color: 'var(--ts-text-muted)' }}>161 years ago</span>
+              </>
+            }
+          >
             The Fall of Richmond
           </CardTitle>
           <p>{description}</p>
@@ -67,9 +77,7 @@ export const Scrolling: Story = {
     <Card className="doc-narrow doc-short">
       <CardHeader eyebrow="1775 — 1865" title="American Conflicts" onClose={() => {}} />
       <CardBody tabIndex={0} role="region" aria-label="Event details">
-        <CardTitle meta="April 3, 1865" secondaryMeta="161 years ago">
-          The Fall of Richmond
-        </CardTitle>
+        <CardTitle subtitle="April 3, 1865">The Fall of Richmond</CardTitle>
         <p>{description}</p>
         <p>{description}</p>
       </CardBody>

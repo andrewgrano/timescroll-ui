@@ -52,25 +52,16 @@ export const CardBody = forwardRef<HTMLDivElement, CardBodyProps>(
 CardBody.displayName = 'CardBody';
 
 export type CardTitleProps = ComponentPropsWithoutRef<'div'> & {
-  /** Highlighted text under the title, such as a date. */
-  meta?: ReactNode;
-  /** Quieter text after the meta, such as "161 years ago". */
-  secondaryMeta?: ReactNode;
+  /** Small text below the title. */
+  subtitle?: ReactNode;
 };
 
 /** The main heading inside the body, with a line under it. */
 export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
-  ({ meta, secondaryMeta, className, children, ...props }, ref) => (
+  ({ subtitle, className, children, ...props }, ref) => (
     <div ref={ref} {...props} className={classNames('ts-card-title', className)}>
       <h3 className="ts-card-title-text">{children}</h3>
-      {(meta || secondaryMeta) && (
-        <p className="ts-card-meta">
-          {meta && <span>{meta}</span>}{' '}
-          {secondaryMeta && (
-            <span className="ts-card-meta-secondary">{secondaryMeta}</span>
-          )}
-        </p>
-      )}
+      {subtitle && <p className="ts-card-subtitle">{subtitle}</p>}
     </div>
   ),
 );
