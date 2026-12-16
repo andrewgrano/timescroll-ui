@@ -1,0 +1,162 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useRef, useState } from 'react';
+import { americanEvents, romanEvents } from '../../stories/events';
+import { Button } from '../button/Button';
+import { Card, CardBody, CardFooter, CardHeader, CardTitle } from '../card/Card';
+import { Pagination } from '../pagination/Pagination';
+import { formatDate, sortEvents } from './dates';
+import { getSuggestedZoom } from './suggestedZoom';
+import { Timeline, type TimelineActions } from './Timeline';
+
+/**
+ * A timeline fills its parent, so give the parent a height. Your app keeps track of the zoom and
+ * the selected event.
+ *
+ * Tab moves to the timeline, the up and down arrows move between events, and Enter selects one.
+ * Home and End go to the first and last event.
+ */
+const meta = {
+  title: 'Components/Timeline',
+  component: Timeline,
+  tags: ['autodocs'],
+  args: { events: americanEvents, onSelectedIdChange: () => {} },
+  argTypes: { zoom: { control: { type: 'range', min: 1, max: 10, step: 0.1 } } },
+} satisfies Meta<typeof Timeline>;
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {
+  args: { layout: 'scaled', zoom: 1, showConnector: false },
+  argTypes: { selectedId: { control: false }, actionsRef: { control: false } },
+  render: function Render(args) {
+    const [selectedId, setSelectedId] = useState<string | null>('richmond');
+    return (
+      <div className="doc-tall">
+        <Timeline {...args} selectedId={selectedId} onSelectedIdChange={setSelectedId} />
+      </div>
+    );
+  },
+};
+
+/**
+ * The card and the timeline share the selected event. `sortEvents` puts the events in the order
+ * of the timeline, so Previous and Next follow it. Closing the card returns the keyboard focus
+ * to the event.
+ */
+export const FullExample: Story = {
+  render: function Render() {
+    const events = sortEvents(americanEvents);
+    const timeline = useRef<TimelineActions>(null);
+    const [zoom, setZoom] = useState(1);
+    const [selectedId, setSelectedId] = useState<string | null>('richmond');
+    const index = events.findIndex(({ id }) => id === selectedId);
+    const event = events[index];
+
+    return (
+      <>
+        <div className="doc-toolbar">
+          <Button disabled={zoom <= 1} onClick={() => setZoom(Math.max(1, zoom / 1.5))}>
+            Zoom out
+          </Button>
+          <Button disabled={zoom >= 10} onClick={() => setZoom(Math.min(10, zoom * 1.5))}>
+            Zoom in
+          </Button>
+        </div>
+        <div className="doc-timeline">
+          <Timeline
+            events={events}
+            selectedId={selectedId}
+            onSelectedIdChange={setSelectedId}
+            zoom={zoom}
+            showConnector
+            actionsRef={timeline}
+          />
+          {event && (
+            <Card>
+              <CardHeader
+                eyebrow="1773 — 1945"
+                title="American Conflicts"
+                onClose={() => {
+                  setSelectedId(null);
+                  timeline.current?.focusEvent(event.id);
+                }}
+              />
+              <CardBody>
+                <CardTitle subtitle={formatDate(event.date)}>{event.title}</CardTitle>
+                <p>{event.description}</p>
+              </CardBody>
+              <CardFooter>
+                <Pagination
+                  page={index + 1}
+                  count={events.length}
+                  onPageChange={(page) => setSelectedId(events[page - 1]?.id ?? null)}
+                />
+              </CardFooter>
+            </Card>
+          )}
+        </div>
+      </>
+    );
+  },
+};
+
+/**
+ * The `stacked` layout spaces events evenly, which suits a small screen. In a narrow space a
+ * timeline has shorter lines, taller labels that are easier to tap, and no connector.
+ */
+export const SmallScreen: Story = {
+  render: function Render() {
+    const events = sortEvents(americanEvents);
+    const [selectedId, setSelectedId] = useState('richmond');
+    const index = events.findIndex(({ id }) => id === selectedId);
+    const event = events[index];
+
+    return (
+      <div className="doc-phone">
+        <Timeline
+          events={events}
+          selectedId={selectedId}
+          onSelectedIdChange={setSelectedId}
+          layout="stacked"
+        />
+        <Card>
+          <CardHeader eyebrow="1773 — 1945" title="American Conflicts" />
+          <CardBody>
+            <CardTitle subtitle={event && formatDate(event.date)}>
+              {event?.title}
+            </CardTitle>
+            <p>{event?.description}</p>
+          </CardBody>
+          <CardFooter>
+            <Pagination
+              page={index + 1}
+              count={events.length}
+              onPageChange={(page) => setSelectedId(events[page - 1]?.id ?? selectedId)}
+            />
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  },
+};
+
+/**
+ * Years before 1 are negative, so 44 BC is `{ year: -44 }`. Use `dateLabel` for a date that isn't
+ * exact, such as "c. 753 BC". `getSuggestedZoom` picks a zoom that gives most events room.
+ */
+export const AncientDates: Story = {
+  render: function Render() {
+    const [selectedId, setSelectedId] = useState('caesar');
+    return (
+      <div className="doc-tall">
+        <Timeline
+          events={romanEvents}
+          selectedId={selectedId}
+          onSelectedIdChange={setSelectedId}
+          zoom={getSuggestedZoom(romanEvents, { availableSpace: 600 })}
+        />
+      </div>
+    );
+  },
+};
