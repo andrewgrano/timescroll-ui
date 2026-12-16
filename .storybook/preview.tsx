@@ -25,12 +25,19 @@ const preview: Preview = {
   },
   initialGlobals: { theme: 'system' },
   decorators: [
-    (Story, { globals }) => {
+    (Story, { globals, viewMode }) => {
       // The same thing an app does: set or remove one attribute.
       const root = document.documentElement;
       if (globals.theme === 'system') delete root.dataset.theme;
       else root.dataset.theme = globals.theme;
-      return <Story />;
+      // Docs pages are white, so examples there bring their own background.
+      return viewMode === 'docs' ? (
+        <div className="doc-canvas">
+          <Story />
+        </div>
+      ) : (
+        <Story />
+      );
     },
   ],
   parameters: {

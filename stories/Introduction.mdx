@@ -6,8 +6,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 A React design system for building timelines.
 
-TimeScroll UI is in early development. The design tokens are ready. Button, icons, Card,
-Pagination and Timeline come next.
+TimeScroll UI is in early development. The design tokens, Button, icons, Card and Pagination
+are ready. Timeline comes next.
 
 ## Themes
 
@@ -34,3 +34,10 @@ the theme menu in the toolbar to try it on the Foundations pages.
 
 All styles sit in a cascade layer named `timescroll`, so your own CSS always wins without
 extra specificity or `!important`.
+
+That includes CSS resets. If your app has one that sets `padding: 0` on everything, put it in
+a layer that comes first, or it will remove the padding from these components too:
+
+```css
+@layer reset, timescroll;
+```
