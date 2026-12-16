@@ -35,12 +35,12 @@ pnpm install
 pnpm storybook
 ```
 
-| Command          | What it does                                       |
-| ---------------- | -------------------------------------------------- |
-| `pnpm storybook` | Runs the docs at http://localhost:6006             |
-| `pnpm tokens`    | Regenerates the CSS variables from `tokens.json`   |
-| `pnpm test`      | Runs the tests                                     |
-| `pnpm check`     | Runs everything CI runs: types, lint, tests, build |
+| Command          | What it does                                     |
+| ---------------- | ------------------------------------------------ |
+| `pnpm storybook` | Runs the docs at http://localhost:6006           |
+| `pnpm tokens`    | Regenerates the CSS variables from `tokens.json` |
+| `pnpm test`      | Runs the tests                                   |
+| `pnpm check`     | Runs the types, lint, tests and package build    |
 
 ## License
 
