@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# TimeScroll UI
+
+A React design system for building timelines.
+
+TimeScroll UI is in early development. The design tokens are ready. Button, icons, Card,
+Pagination and Timeline come next.
+
+## Themes
+
+Every color has a light and a dark value. The system setting decides which one is used,
+unless `data-theme` says otherwise:
+
+```html
+<html data-theme="dark"></html>
+```
+
+`data-theme` works on any element, so one section of a page can have its own theme. Use
+the theme menu in the toolbar to try it on the Foundations pages.
+
+## Using the tokens
+
+```css
+.my-panel {
+  padding: var(--ts-space-4);
+  background: var(--ts-bg-panel);
+  color: var(--ts-text-primary);
+  font: var(--ts-type-body);
+}
+```
+
+All styles sit in a cascade layer named `timescroll`, so your own CSS always wins without
+extra specificity or `!important`.
