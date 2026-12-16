@@ -128,6 +128,5 @@ body {
   border-radius: var(--ts-radius-xs);
   background: var(--ts-bg-tile);
   color: var(--ts-text-primary);
-  font: var(--ts-type-button);
-  letter-spacing: var(--ts-type-button-letter-spacing);
+  font: var(--ts-type-meta);
 }

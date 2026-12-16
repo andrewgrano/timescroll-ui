@@ -11,12 +11,12 @@ before changing how something works.
 
 ## Styles
 
-- Use `--ts-` tokens for every color, font, space, radius, size and duration. Never write
-  a hex value or a named color.
+- Use `--ts-` tokens for every color, font, space, radius and duration, and for shared
+  sizes. Never write a hex value or a named color.
 - Prefer colors with a purpose (`--ts-text-primary`). Palette colors (`--ts-neutral-800`)
   don't change with the theme, so using one means choosing a color for both themes.
-- A color only one component uses goes in its CSS, not in the tokens:
-  `light-dark(var(--ts-neutral-700), var(--ts-neutral-300))`.
+- A color, size or text style only one component uses goes in its CSS, not in the tokens.
+  Write colors as a pair: `light-dark(var(--ts-neutral-700), var(--ts-neutral-300))`.
 - If a token is missing, ask before adding one. Keep the set small.
 - Token names describe purpose or scale, never the value (`font-size-md`, not `font-size-15`).
 - Color ramps run from 100 to 900, with no 50 or 950.

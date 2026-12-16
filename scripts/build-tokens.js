@@ -66,20 +66,12 @@ const declarations = (token) => {
       const raw = token.original.$value;
       const size = readReference(raw.fontSize);
       const lineHeight = round(raw.lineHeight.value / size.value);
-      const result = [
+      return [
         [
           name,
           `${raw.fontWeight} ${varReference(raw.fontSize)} / ${lineHeight} ${varReference(raw.fontFamily)}`,
         ],
       ];
-      // The CSS `font` shorthand cannot hold letter spacing, so it gets its own variable.
-      if (raw.letterSpacing.value !== 0) {
-        result.push([
-          `${name}-letter-spacing`,
-          `${round(raw.letterSpacing.value / size.value)}em`,
-        ]);
-      }
-      return result;
     }
     case 'duration':
       return [[name, `${value.value}${value.unit}`]];

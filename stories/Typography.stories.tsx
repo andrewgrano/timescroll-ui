@@ -5,14 +5,7 @@ const Typography = () => (
   <ul className="doc-list">
     {listTokens('type').map(({ name }) => (
       <li className="doc-specimen" key={name}>
-        <p
-          style={{
-            font: `var(${name})`,
-            letterSpacing: `var(${name}-letter-spacing, normal)`,
-          }}
-        >
-          The Fall of Richmond, April 3, 1865
-        </p>
+        <p style={{ font: `var(${name})` }}>The Fall of Richmond, April 3, 1865</p>
         <span className="doc-note">{name}</span>
       </li>
     ))}
