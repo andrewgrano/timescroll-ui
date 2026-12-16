@@ -124,10 +124,10 @@ body {
 .doc-motion-button {
   justify-self: start;
   padding: var(--ts-space-2) var(--ts-space-3);
-  border: 1px solid var(--ts-button-secondary-border);
+  border: 1px solid var(--ts-border-default);
   border-radius: var(--ts-radius-xs);
-  background: var(--ts-button-secondary-bg);
-  color: var(--ts-button-secondary-fg);
+  background: var(--ts-bg-tile);
+  color: var(--ts-text-primary);
   font: var(--ts-type-button);
   letter-spacing: var(--ts-type-button-letter-spacing);
 }

@@ -33,6 +33,13 @@ They are the same in both themes. Colors with a purpose, such as `--ts-text-prim
 to a palette color for each theme, so they are the better choice in most cases. The cost is
 that palette names are public, so renaming or removing one is a breaking change.
 
+## Colors used by one component are not tokens
+
+A color gets a variable when more than one component needs it. Otherwise it is written in
+that component's CSS as a light and dark pair of palette colors. This keeps the token list
+short. Figma still has variables for the button colors, because it needs them to switch
+themes, so those have no match in the code.
+
 ## Text is sized in rem, everything else in px
 
 Text grows when someone raises their browser's font size. Hairlines, ticks and spacing

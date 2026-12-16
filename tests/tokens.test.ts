@@ -69,17 +69,29 @@ describe.each(['light', 'dark'] as const)('text contrast in the %s theme', (them
       '--ts-text-muted',
       `--ts-bg-${bg}`,
     ]),
-    ...['primary', 'secondary'].flatMap((type) =>
-      ['bg', 'bg-hover', 'bg-pressed'].map((bg) => [
-        `--ts-button-${type}-fg`,
-        `--ts-button-${type}-${bg}`,
-      ]),
-    ),
   ] as [string, string][];
 
   it.each(pairs)('%s on %s is at least 4.5:1', (text, background) => {
     expect(contrast(color(text, theme), color(background, theme))).toBeGreaterThanOrEqual(
       4.5,
     );
+  });
+});
+
+// Button colors that are not tokens. Once Button exists, read these from its CSS instead.
+describe('button text contrast', () => {
+  const buttons = [
+    ['primary', 'light', '--ts-text-on-primary', [800, 700, 600]],
+    ['primary', 'dark', '--ts-text-on-primary', [200, 300, 400]],
+    ['secondary', 'light', '--ts-text-primary', [100, 200, 300]],
+    ['secondary', 'dark', '--ts-text-primary', [700, 600, 800]],
+  ] as const;
+
+  const cases = buttons.flatMap(([variant, theme, text, steps]) =>
+    steps.map((step) => [variant, theme, text, `--ts-neutral-${step}`] as const),
+  );
+
+  it.each(cases)('%s in %s: %s on %s is at least 4.5:1', (_, theme, text, background) => {
+    expect(contrast(color(text, theme), valueOf(background))).toBeGreaterThanOrEqual(4.5);
   });
 });

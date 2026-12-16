@@ -8,7 +8,6 @@ const groups = [
   { key: 'icon', title: 'Icons' },
   { key: 'accent', title: 'Accents' },
   { key: 'ruler', title: 'Ruler' },
-  { key: 'button', title: 'Buttons' },
 ] as const;
 
 const Colors = () => (
