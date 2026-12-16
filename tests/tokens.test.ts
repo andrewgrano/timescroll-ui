@@ -64,7 +64,7 @@ describe.each(['light', 'dark'] as const)('text contrast in the %s theme', (them
     ...['primary', 'secondary', 'accent'].flatMap((text) =>
       surfaces.map((bg) => [`--ts-text-${text}`, `--ts-bg-${bg}`]),
     ),
-    // Muted text is only for these surfaces. See its description in tokens.json.
+    // Muted text is only for these surfaces. See DECISIONS.md.
     ...['stage', 'panel', 'chip', 'nav'].map((bg) => [
       '--ts-text-muted',
       `--ts-bg-${bg}`,
