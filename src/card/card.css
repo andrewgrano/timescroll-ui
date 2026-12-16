@@ -1,0 +1,112 @@
+@layer timescroll {
+  .ts-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--ts-border-default);
+    border-radius: var(--ts-radius-xs);
+    background: var(--ts-bg-panel);
+    color: var(--ts-text-primary);
+    overflow: hidden;
+  }
+
+  .ts-card-header {
+    display: flex;
+    flex: none;
+    gap: var(--ts-space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--ts-space-4) var(--ts-space-6) var(--ts-space-4) var(--ts-space-8);
+    border-bottom: 1px solid var(--ts-border-default);
+    background: var(--ts-bg-subtle);
+  }
+
+  .ts-card-header-text {
+    display: grid;
+    gap: var(--ts-space-1);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ts-card-eyebrow {
+    margin: 0;
+    color: var(--ts-text-accent);
+    font: var(--ts-type-caption);
+  }
+
+  .ts-card-header-title {
+    margin: 0;
+    font: var(--ts-type-title);
+  }
+
+  .ts-card-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ts-space-4);
+    min-height: 0;
+    padding: var(--ts-space-6) var(--ts-space-8);
+    color: var(--ts-text-secondary);
+    font: var(--ts-type-body);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+
+  /* Only reachable by keyboard when the app adds tabIndex, for a body that scrolls. */
+  .ts-card-body:focus-visible {
+    outline: 2px solid var(--ts-border-strong);
+    outline-offset: -2px;
+  }
+
+  /* The gap sets the space between items, so paragraphs don't add their own. */
+  .ts-card-body > * {
+    flex: none;
+    margin-block: 0;
+  }
+
+  .ts-card-title {
+    display: grid;
+    gap: var(--ts-space-2);
+    padding-bottom: var(--ts-space-4);
+    border-bottom: 1px solid var(--ts-border-default);
+  }
+
+  .ts-card-title-text {
+    margin: 0;
+    color: var(--ts-text-primary);
+    font: var(--ts-type-display);
+  }
+
+  .ts-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--ts-space-2);
+    margin: 0;
+    color: var(--ts-text-accent);
+    font: var(--ts-type-meta);
+  }
+
+  .ts-card-meta-secondary {
+    color: var(--ts-text-muted);
+  }
+
+  /* The dot between the two. */
+  .ts-card-meta > * + .ts-card-meta-secondary::before {
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-right: var(--ts-space-2);
+    border-radius: 50%;
+    background: var(--ts-text-accent);
+    vertical-align: middle;
+    content: '';
+  }
+
+  .ts-card-footer {
+    flex: none;
+    padding: var(--ts-space-4) var(--ts-space-6);
+    border-top: 1px solid var(--ts-border-default);
+    background: var(--ts-bg-subtle);
+  }
+}
