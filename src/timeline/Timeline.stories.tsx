@@ -14,10 +14,6 @@ import { Timeline, type TimelineActions } from './Timeline';
  *
  * Tab moves to the timeline, the up and down arrows move between events, and Enter selects one.
  * Home and End go to the first and last event.
- *
- * When the timeline is narrower than 480px, its lines get shorter, its labels get taller so they
- * are easier to tap, and the connector is hidden. This depends on the width of the timeline, not
- * the screen, so it also works in a sidebar.
  */
 const meta = {
   title: 'Components/Timeline',
@@ -129,9 +125,12 @@ export const Stacked: Story = {
 };
 
 /**
- * One way to lay out a small screen. The app chose to put the card below and to use `stacked`,
- * which needs less scrolling when events are far apart. Only the shorter lines and taller labels
- * are automatic.
+ * When the timeline is narrower than 480px, its lines get shorter, its labels get taller so they
+ * are easier to tap, and the connector is hidden. This depends on the width of the timeline, not
+ * the screen, so it also works in a sidebar.
+ *
+ * On a small screen, we recommend setting `layout` to `stacked` and placing the card below the
+ * timeline, as in this example. Neither happens automatically.
  */
 export const SmallScreen: Story = {
   render: function Render() {
