@@ -16,6 +16,8 @@ export default defineConfig({
     },
     rolldownOptions: {
       external: ['react', 'react-dom', 'react/jsx-runtime'],
+      // Keeps the files separate, so 'use client' in Timeline doesn't apply to everything else.
+      output: { preserveModules: true, preserveModulesRoot: 'src' },
     },
   },
   test: {
