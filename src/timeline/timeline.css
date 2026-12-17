@@ -160,13 +160,14 @@
     fill: var(--ts-brass-500);
   }
 
+  /* Filled, so the line and ticks don't show through the ring. */
   .ts-timeline-dot-idle circle:first-child {
-    fill: none;
+    fill: var(--ts-bg-panel);
     stroke: var(--ts-brass-500);
   }
 
   .ts-timeline-dot-idle circle:last-child {
-    fill: var(--ts-border-strong);
+    fill: var(--ts-bg-panel);
   }
 
   .ts-timeline-dot-selected {
