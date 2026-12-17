@@ -1,6 +1,8 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import buttonStates from './images/figma-button-states.png';
-import eventStates from './images/figma-event-states.png';
+import browserButtons from './images/browser-button-states.png';
+import browserEvents from './images/browser-event-states.png';
+import figmaButtons from './images/figma-button-states.png';
+import figmaEvents from './images/figma-event-states.png';
 
 <Meta title="How it was built" />
 
@@ -11,12 +13,8 @@ design into a small system: tokens and components in Figma first, then in code.
 
 ## Small on purpose
 
-It has four components, ten icons and 52 tokens. A value becomes a token only when more than one
-component needs it. Everything else stays in that component's CSS.
-
-I cut the list several times along the way. The button colors started out as tokens, for
-example, but only Button used them. Names describe a purpose (`--ts-text-primary`), never a
-value.
+A value becomes a token only when more than one component needs it. Everything else stays in
+that component's CSS. Names describe a purpose (`--ts-text-primary`), never a value.
 
 ## Design and code match
 
@@ -24,31 +22,59 @@ The tokens live in one file in the code, in the
 [Design Tokens Community Group format](https://www.designtokens.org/). Each Figma variable shows
 the name of its CSS variable, so a designer and a developer use the same words.
 
-<img
-  className="doc-image"
-  src={eventStates}
-  alt="The timeline event component in Figma, in two sizes. Each has default, hover, selected and focus states."
-/>
+Each pair below shows a component in Figma and in the browser, in every state.
 
-<img
-  className="doc-image"
-  src={buttonStates}
-  alt="The Button component in Figma, showing its variants and states."
-/>
+<div className="doc-compare">
+  <figure>
+    <figcaption>Figma</figcaption>
+    <img
+      src={figmaButtons}
+      width="748"
+      alt="Primary and secondary buttons, with text and with an icon, in their default, hover, pressed, focus and disabled states."
+    />
+  </figure>
+  <figure>
+    <figcaption>Browser</figcaption>
+    <img
+      src={browserButtons}
+      width="748"
+      alt="The same buttons and states, drawn by the code."
+    />
+  </figure>
+</div>
 
-## The hard part: crowded labels
+<div className="doc-compare">
+  <figure>
+    <figcaption>Figma</figcaption>
+    <img
+      src={figmaEvents}
+      width="803"
+      alt="Timeline events at the regular and narrow sizes, in their default, hover, selected and focus states."
+    />
+  </figure>
+  <figure>
+    <figcaption>Browser</figcaption>
+    <img
+      src={browserEvents}
+      width="930"
+      alt="The same events and states, drawn by the code."
+    />
+  </figure>
+</div>
 
-Real events bunch together. Six of the twelve events on the Introduction page fall within 25
-years, so their labels would overlap.
+## The timeline
 
-The dots always stay on their true dates. The labels move apart just enough to fit, and a bent
-line joins each one to its dot. The lines never cross. Tests check this on thousands of random
-timelines, and compare the result with the Figma design.
+### Events close together
 
-## Dates that history needs
+Some events are bound to fall close together, so the timeline has to keep their labels from
+overlapping. Each dot stays on its true date, and its label moves just enough to fit, joined to
+the dot by a bent line. Zooming in spreads the events out, and the package can suggest a
+starting zoom that gives most events room.
 
-JavaScript's `Date` can't say "sometime in 1865", and it makes BC years awkward. A date here is a
-year, with a month and day only if they are known. There is no year 0, as in history books.
+### Historical dates
+
+JavaScript's `Date` can't say "sometime in 1865", and BC years are awkward with it. A date here
+is a year, with a month and day only when they're known. Negative years are BC.
 
 ## Accessibility
 
@@ -61,16 +87,8 @@ year, with a month and day only if they are known. There is no year 0, as in his
 
 ## Working with AI
 
-I directed the design and made the decisions. Claude Code wrote the code and the tests, and
-built the Figma components. We worked in phases. I reviewed each one before the next began, and
-changed a lot along the way:
-
-- Icon buttons needed no `iconOnly` prop. A button without text is already an icon button.
-- Card had two props for small text that were too specific. One `subtitle` replaced them.
-- Pagination hid its buttons at the ends. Now they stay in place and are disabled.
-- The event dots were hard to see on the ruler, so I changed how they are filled.
-
-The rules we settled on are in
+I made the design decisions and reviewed every step. Claude Code wrote most of the code and the
+tests, and built the Figma components. The rules we settled on are in
 [CLAUDE.md](https://github.com/andrewgrano/timescroll-ui/blob/main/CLAUDE.md), so an AI tool
-follows the same standards as a person. The reasons are in
+follows the same standards as a person. The reasons behind them are in
 [DECISIONS.md](https://github.com/andrewgrano/timescroll-ui/blob/main/DECISIONS.md).

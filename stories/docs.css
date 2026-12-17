@@ -215,10 +215,27 @@ body {
   }
 }
 
-.doc-image {
+.doc-compare {
+  margin-block: var(--ts-space-8);
+  padding-block-end: var(--ts-space-8);
+  border-block-end: 1px solid var(--ts-border-default);
+}
+
+.doc-compare figure {
+  margin: 0 0 var(--ts-space-6);
+}
+
+.doc-compare figcaption {
+  margin-block-end: var(--ts-space-2);
+  color: var(--ts-text-secondary);
+  font: var(--ts-type-meta);
+  text-transform: uppercase;
+}
+
+/* The width attribute keeps both images of a pair at the same scale. */
+.doc-compare img {
   display: block;
-  width: 100%;
-  margin-block: var(--ts-space-6);
-  border: 1px solid var(--ts-border-default);
+  max-width: 100%;
+  height: auto;
   border-radius: var(--ts-radius-xs);
 }
