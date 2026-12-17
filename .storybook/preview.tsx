@@ -44,9 +44,6 @@ const preview: Preview = {
     backgrounds: { disable: true },
     a11y: { test: 'error' },
     docs: { container: DocsPage },
-    options: {
-      storySort: { order: ['Introduction', 'How it was built', 'Tokens', 'Components'] },
-    },
   },
 };
 

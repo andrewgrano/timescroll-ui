@@ -8,6 +8,7 @@ const config: StorybookConfig = {
     '../src/**/*.stories.tsx',
   ],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
+  storySorts: [{ order: ['Introduction', 'How it was built', 'Tokens', 'Components'] }],
 };
 
 export default config;
