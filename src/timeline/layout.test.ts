@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { TimelineEvent } from './dates';
-import { getVisibleEvents } from './dates';
+import { getVisibleEvents, type TimelineDate, type TimelineEvent } from './dates';
 import { getLayout } from './layout';
 
 const event = (year: number): TimelineEvent => ({
@@ -78,5 +77,34 @@ describe('getVisibleEvents', () => {
     expect(years({ start: { year: 1850 } })).toEqual([1850, 1900]);
     expect(years({ end: { year: 1850 } })).toEqual([1800, 1850]);
     expect(years({ start: { year: 1801 }, end: { year: 1849 } })).toEqual([]);
+  });
+
+  it('includes the whole year, month or day of the end', () => {
+    const dates = [
+      { year: 1865, month: 4, day: 3 },
+      { year: 1865, month: 4, day: 30 },
+      { year: 1865, month: 5, day: 1 },
+      { year: 1865, month: 12, day: 31 },
+      { year: 1866 },
+    ];
+    const count = (end: TimelineDate) =>
+      getVisibleEvents(
+        dates.map((date, index) => ({ id: String(index), title: '', date })),
+        { end },
+      ).length;
+    expect(count({ year: 1865 })).toBe(4);
+    expect(count({ year: 1865, month: 12 })).toBe(4);
+    expect(count({ year: 1865, month: 4 })).toBe(2);
+    expect(count({ year: 1865, month: 4, day: 3 })).toBe(1);
+  });
+
+  it('can end in the year it starts, also around the missing year 0', () => {
+    const year = { year: -1 };
+    const ends = [{ year: -1, month: 6 }, { year: 1 }].map((date, index) => ({
+      id: String(index),
+      title: '',
+      date,
+    }));
+    expect(getVisibleEvents(ends, { start: year, end: year })).toHaveLength(1);
   });
 });
