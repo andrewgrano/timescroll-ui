@@ -197,3 +197,28 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The working timeline on the Introduction page. */
+.doc-intro-example {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 380px;
+  height: 580px;
+  margin-block: var(--ts-space-8) var(--ts-space-12);
+}
+
+@media (width < 900px) {
+  .doc-intro-example {
+    grid-template-rows: minmax(0, 1fr) 380px;
+    grid-template-columns: minmax(0, 1fr);
+    height: 860px;
+  }
+}
+
+.doc-image {
+  display: block;
+  width: 100%;
+  margin-block: var(--ts-space-6);
+  border: 1px solid var(--ts-border-default);
+  border-radius: var(--ts-radius-xs);
+}

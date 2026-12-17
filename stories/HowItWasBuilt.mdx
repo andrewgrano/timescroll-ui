@@ -1,0 +1,76 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import buttonStates from './images/figma-button-states.png';
+import eventStates from './images/figma-event-states.png';
+
+<Meta title="How it was built" />
+
+# How it was built
+
+TimeScroll UI started as a redesign of TimeScroll, an app for making timelines. I turned that
+design into a small system: tokens and components in Figma first, then in code.
+
+## Small on purpose
+
+It has four components, ten icons and 52 tokens. A value becomes a token only when more than one
+component needs it. Everything else stays in that component's CSS.
+
+I cut the list several times along the way. The button colors started out as tokens, for
+example, but only Button used them. Names describe a purpose (`--ts-text-primary`), never a
+value.
+
+## Design and code match
+
+The tokens live in one file in the code, in the
+[Design Tokens Community Group format](https://www.designtokens.org/). Each Figma variable shows
+the name of its CSS variable, so a designer and a developer use the same words.
+
+<img
+  className="doc-image"
+  src={eventStates}
+  alt="The timeline event component in Figma, in two sizes. Each has default, hover, selected and focus states."
+/>
+
+<img
+  className="doc-image"
+  src={buttonStates}
+  alt="The Button component in Figma, showing its variants and states."
+/>
+
+## The hard part: crowded labels
+
+Real events bunch together. Six of the twelve events on the Introduction page fall within 25
+years, so their labels would overlap.
+
+The dots always stay on their true dates. The labels move apart just enough to fit, and a bent
+line joins each one to its dot. The lines never cross. Tests check this on thousands of random
+timelines, and compare the result with the Figma design.
+
+## Dates that history needs
+
+JavaScript's `Date` can't say "sometime in 1865", and it makes BC years awkward. A date here is a
+year, with a month and day only if they are known. There is no year 0, as in history books.
+
+## Accessibility
+
+- A timeline is a list of buttons with one Tab stop. The arrow keys move between events, so
+  nobody has to press Tab through every event to get past it.
+- Screen readers hear the full date, even though the label shows only the year.
+- Closing the card returns the focus to its event.
+- Tests check the contrast of the text colors in both themes.
+- Motion turns off for people who prefer less of it.
+
+## Working with AI
+
+I directed the design and made the decisions. Claude Code wrote the code and the tests, and
+built the Figma components. We worked in phases. I reviewed each one before the next began, and
+changed a lot along the way:
+
+- Icon buttons needed no `iconOnly` prop. A button without text is already an icon button.
+- Card had two props for small text that were too specific. One `subtitle` replaced them.
+- Pagination hid its buttons at the ends. Now they stay in place and are disabled.
+- The event dots were hard to see on the ruler, so I changed how they are filled.
+
+The rules we settled on are in
+[CLAUDE.md](https://github.com/andrewgrano/timescroll-ui/blob/main/CLAUDE.md), so an AI tool
+follows the same standards as a person. The reasons are in
+[DECISIONS.md](https://github.com/andrewgrano/timescroll-ui/blob/main/DECISIONS.md).

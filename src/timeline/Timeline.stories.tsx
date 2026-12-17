@@ -29,6 +29,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   args: { layout: 'scaled', zoom: 1, showConnector: false },
   argTypes: {
+    events: { control: false },
     selectedId: { control: false },
     actionsRef: { control: false },
     start: { control: false },
