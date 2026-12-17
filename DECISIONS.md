@@ -109,7 +109,12 @@ picks the step that keeps them readable. Between single years the short ticks ar
 The app holds the zoom and the selected event, and passes them in. Zoom buttons, `Pagination`
 and a card can then all work with the same values. Timeline never opens a card or changes
 layout by itself. It only does what depends on its own size, such as shorter lines in a narrow
-space.
+space. It measures its own width, not the screen, so it also works in a sidebar.
+
+## An end date includes its whole period
+
+`end={{ year: 1865 }}` shows everything in 1865, because that is what people expect when they
+read it. A rough `start` or event is placed at the start of its period.
 
 ## The selected event stays put while zooming
 

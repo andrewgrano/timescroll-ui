@@ -27,9 +27,15 @@ export type TimelineActions = {
 };
 
 export type TimelineProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
-  /** In any order. The timeline sorts them. */
+  /**
+   * In any order. Each one needs an `id`, `title` and `date`:
+   * `{ id: 'richmond', title: 'The Fall of Richmond', date: { year: 1865, month: 4, day: 3 } }`
+   */
   events: readonly TimelineEvent[];
-  /** The `id` of the selected event. The timeline scrolls to it when it changes. */
+  /**
+   * The `id` of the selected event. When it changes to an event that is out of view, the timeline
+   * scrolls to it.
+   */
   selectedId?: string | null;
   /** Called with the `id` of an event when someone selects it. */
   onSelectedIdChange: (id: string) => void;
@@ -37,11 +43,20 @@ export type TimelineProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
   layout?: 'scaled' | 'stacked';
   /** At 1 the whole timeline fits its height. At 2 it is twice as long, and scrolls. */
   zoom?: number;
-  /** Where the timeline starts. Earlier events are hidden. Fits the events if left out. */
+  /**
+   * Where the timeline starts, such as `{ year: 1800 }`, `{ year: 1865, month: 4, day: 3 }` or
+   * `{ year: -44 }` for 44 BC. Earlier events are hidden. Fits the events if left out.
+   */
   start?: TimelineDate;
-  /** Where the timeline ends. Later events are hidden. Fits the events if left out. */
+  /**
+   * Where the timeline ends, written like `start`. `{ year: 1865 }` includes all of 1865. Later
+   * events are hidden. Fits the events if left out.
+   */
   end?: TimelineDate;
-  /** Draws a line from the selected event to the right edge, to meet a card beside it. */
+  /**
+   * Draws a line from the selected event to the right edge, to meet a card beside it. Hidden when
+   * the timeline is narrower than 480px.
+   */
   showConnector?: boolean;
   /** Gives the app `focusEvent`. */
   actionsRef?: Ref<TimelineActions>;

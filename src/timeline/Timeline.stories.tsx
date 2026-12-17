@@ -14,6 +14,10 @@ import { Timeline, type TimelineActions } from './Timeline';
  *
  * Tab moves to the timeline, the up and down arrows move between events, and Enter selects one.
  * Home and End go to the first and last event.
+ *
+ * When the timeline is narrower than 480px, its lines get shorter, its labels get taller so they
+ * are easier to tap, and the connector is hidden. This depends on the width of the timeline, not
+ * the screen, so it also works in a sidebar.
  */
 const meta = {
   title: 'Components/Timeline',
@@ -28,7 +32,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {
   args: { layout: 'scaled', zoom: 1, showConnector: false },
-  argTypes: { selectedId: { control: false }, actionsRef: { control: false } },
+  argTypes: {
+    selectedId: { control: false },
+    actionsRef: { control: false },
+    start: { control: false },
+    end: { control: false },
+  },
   render: function Render(args) {
     const [selectedId, setSelectedId] = useState<string | null>('richmond');
     return (
@@ -102,8 +111,27 @@ export const FullExample: Story = {
 };
 
 /**
- * The `stacked` layout spaces events evenly, which suits a small screen. In a narrow space a
- * timeline has shorter lines, taller labels that are easier to tap, and no connector.
+ * `stacked` spaces events evenly, in order, instead of by date. `zoom` has no effect. Without a
+ * height from its parent, it is as tall as its events.
+ */
+export const Stacked: Story = {
+  render: function Render() {
+    const [selectedId, setSelectedId] = useState('richmond');
+    return (
+      <Timeline
+        events={americanEvents}
+        selectedId={selectedId}
+        onSelectedIdChange={setSelectedId}
+        layout="stacked"
+      />
+    );
+  },
+};
+
+/**
+ * One way to lay out a small screen. The app chose to put the card below and to use `stacked`,
+ * which needs less scrolling when events are far apart. Only the shorter lines and taller labels
+ * are automatic.
  */
 export const SmallScreen: Story = {
   render: function Render() {
