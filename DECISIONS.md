@@ -140,6 +140,29 @@ can set `dateLabel`.
 The connector has to reach the card, and a scrollbar on the right would leave a gap. With
 `showConnector` on, the scrollbar is on the left.
 
+## English only for now
+
+"Previous", "Next", "Close" and the dates are in English. Props to change them can be added
+later without breaking anyone's app, so they wait until an app needs them. For BCE and CE, an
+app can set `dateLabel` on an event.
+
+## Fixed heading levels in Card
+
+The header title is an `h2` and the body title an `h3`, which suits a page with one `h1`. A prop
+can be added later if a page needs other levels.
+
+## Only Timeline runs in the browser
+
+Next.js runs components on the server unless a file starts with `'use client'`. Only
+Timeline needs it. The package is built as separate files, so Button, Card and functions such as
+`sortEvents` still work on the server.
+
+## Releases are automatic, but a person approves them
+
+Changesets collects the release notes and opens a pull request with the new version. Nothing
+reaches npm until someone merges it. npm trusts the GitHub workflow directly, so there is no
+npm password or token to store.
+
 ## Only what Studio needs in the first version
 
 Version 1 covers browsing a timeline. These are left for later:

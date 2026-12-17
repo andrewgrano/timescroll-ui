@@ -1,0 +1,34 @@
+# Opens a "Release" pull request when there are changesets on main.
+# Merging that pull request publishes the new version to npm.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      # Lets npm trust this workflow, so there is no npm token to store.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - uses: changesets/action@v2.2.0
+        with:
+          publish-script: pnpm changeset publish
+          pr-title: Release
+          commit-message: Release

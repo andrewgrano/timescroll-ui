@@ -1,9 +1,9 @@
 {
   "name": "@timescroll/ui",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "A React design system for building timelines.",
   "license": "MIT",
+  "homepage": "https://andrewgrano.github.io/timescroll-ui/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/andrewgrano/timescroll-ui.git"
@@ -37,6 +37,7 @@
     "tokens": "node scripts/build-tokens.js",
     "storybook": "pnpm tokens && storybook dev -p 6006",
     "build": "pnpm tokens && vite build && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
     "build:storybook": "pnpm tokens && storybook build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && stylelint \"src/**/*.css\" \"stories/**/*.css\" && prettier --check .",
@@ -45,6 +46,7 @@
     "check": "pnpm tokens && pnpm typecheck && pnpm lint && pnpm test && pnpm build"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
