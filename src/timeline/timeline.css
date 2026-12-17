@@ -1,0 +1,308 @@
+@layer timescroll {
+  .ts-timeline {
+    box-sizing: border-box;
+    position: relative;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden auto;
+    scrollbar-color: var(--ts-neutral-400) transparent;
+    scrollbar-width: thin;
+  }
+
+  /* Zoom multiplies the height, so the height can't depend on what is inside. */
+  .ts-timeline[data-layout='scaled'] {
+    min-height: 320px;
+    contain: size;
+  }
+
+  /* Puts the scrollbar on the left, so the connector can reach the right edge. */
+  .ts-timeline[data-connector] {
+    direction: rtl;
+  }
+
+  .ts-timeline[data-connector] > * {
+    direction: ltr;
+  }
+
+  .ts-timeline-content {
+    display: flex;
+    gap: 10px;
+  }
+
+  .ts-timeline[data-connector] .ts-timeline-content {
+    padding-left: var(--ts-space-2);
+  }
+
+  .ts-timeline-years {
+    position: relative;
+    flex: none;
+    color: var(--ts-text-secondary);
+    font: var(--ts-type-caption);
+  }
+
+  .ts-timeline-year {
+    position: absolute;
+    right: 0;
+    white-space: nowrap;
+    transform: translateY(-50%);
+  }
+
+  /* --ts-timeline-axis is the distance from the left to the middle of the line. */
+  .ts-timeline-track {
+    --ts-timeline-axis: 36px;
+
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ts-timeline[data-layout='stacked'] .ts-timeline-track {
+    --ts-timeline-axis: 9px;
+  }
+
+  .ts-timeline-ruler {
+    box-sizing: border-box;
+    position: absolute;
+    inset: 0 auto;
+    width: 72px;
+    height: 100%;
+    background: var(--ts-bg-panel);
+    box-shadow:
+      inset 1px 0 var(--ts-border-default),
+      inset -1px 0 var(--ts-border-default);
+  }
+
+  .ts-timeline-ticks {
+    opacity: 0.7;
+    stroke: var(--ts-border-strong);
+    shape-rendering: crispedges;
+  }
+
+  .ts-timeline-ticks[data-labeled] {
+    opacity: 1;
+    stroke-width: 1.5px;
+  }
+
+  /* A border, because Windows high contrast removes backgrounds. */
+  .ts-timeline-line {
+    position: absolute;
+    top: 0;
+    left: calc(var(--ts-timeline-axis) - 1px);
+    height: 100%;
+    border-left: 2px solid var(--ts-border-strong);
+  }
+
+  .ts-timeline-events {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ts-timeline-event {
+    position: absolute;
+    right: 0;
+    left: calc(var(--ts-timeline-axis) - 9px);
+    display: flex;
+    align-items: center;
+    padding-left: calc(var(--ts-timeline-leader) + 42px);
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .ts-timeline-leader {
+    position: absolute;
+    top: 50%;
+    left: 30px;
+    width: var(--ts-timeline-leader);
+    height: 1px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ts-border-default);
+    shape-rendering: crispedges;
+    transition: stroke var(--ts-duration-base) var(--ts-ease-out);
+  }
+
+  /* Leaves room on the right for the focus ring. */
+  .ts-timeline-button {
+    position: relative;
+    display: flex;
+    gap: var(--ts-space-3);
+    align-items: center;
+    min-width: 0;
+    max-width: calc(100% - 4px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto;
+    scroll-margin-block: 24px;
+  }
+
+  /* Part of the button, so pressing a dot selects its event. */
+  .ts-timeline-dot {
+    position: absolute;
+    top: calc(50% - 9px);
+    left: calc(-42px - var(--ts-timeline-leader));
+    width: 18px;
+    height: 18px;
+  }
+
+  .ts-timeline-dot g {
+    transition:
+      opacity var(--ts-duration-base) var(--ts-ease-out),
+      transform var(--ts-duration-base) var(--ts-ease-out);
+  }
+
+  .ts-timeline-dot-idle {
+    fill: var(--ts-brass-500);
+  }
+
+  /* Filled, so the line and ticks don't show through the ring. */
+  .ts-timeline-dot-idle circle:first-child {
+    fill: var(--ts-bg-panel);
+    stroke: var(--ts-brass-500);
+  }
+
+  .ts-timeline-dot-idle circle:last-child {
+    fill: var(--ts-bg-panel);
+  }
+
+  .ts-timeline-dot-selected {
+    fill: var(--ts-red-500);
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  .ts-timeline-dot-selected circle:first-child {
+    fill: light-dark(var(--ts-neutral-100), var(--ts-neutral-200));
+    stroke: var(--ts-red-500);
+    stroke-width: 1.5px;
+  }
+
+  .ts-timeline-date {
+    flex: none;
+    min-width: var(--ts-timeline-date);
+    color: var(--ts-text-secondary);
+    font: var(--ts-type-meta);
+    white-space: nowrap;
+    transition: color var(--ts-duration-fast) var(--ts-ease-out);
+  }
+
+  .ts-timeline-label {
+    box-sizing: border-box;
+    min-width: 0;
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--ts-border-default);
+    border-radius: var(--ts-radius-xs);
+    background-color: var(--ts-bg-panel);
+    color: var(--ts-text-primary);
+    font: 500 var(--ts-font-size-sm) / 32px var(--ts-font-sans);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition:
+      background-color var(--ts-duration-fast) var(--ts-ease-out),
+      border-color var(--ts-duration-fast) var(--ts-ease-out);
+  }
+
+  .ts-timeline[data-narrow] .ts-timeline-label {
+    height: 44px;
+    line-height: 42px;
+  }
+
+  /* Touch screens would leave the hover color on after a tap. */
+  @media (hover: hover) {
+    .ts-timeline-button:hover .ts-timeline-date {
+      color: var(--ts-text-primary);
+    }
+
+    .ts-timeline-button:hover .ts-timeline-label {
+      background-color: var(--ts-bg-subtle);
+    }
+  }
+
+  .ts-timeline-button:active .ts-timeline-label {
+    background-color: var(--ts-bg-subtle);
+  }
+
+  .ts-timeline-button:focus-visible {
+    outline: none;
+  }
+
+  .ts-timeline-button:focus-visible .ts-timeline-label {
+    outline: 2px solid var(--ts-border-strong);
+    outline-offset: 2px;
+  }
+
+  .ts-timeline-event[data-selected] .ts-timeline-leader {
+    stroke: var(--ts-border-accent);
+    stroke-width: 2px;
+  }
+
+  .ts-timeline-event[data-selected] .ts-timeline-dot-idle {
+    opacity: 0;
+  }
+
+  .ts-timeline-event[data-selected] .ts-timeline-dot-selected {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ts-timeline-event[data-selected] .ts-timeline-date {
+    color: var(--ts-text-accent);
+  }
+
+  /* The thicker border takes its space from the padding, so the label doesn't grow. */
+  .ts-timeline-event[data-selected] .ts-timeline-label {
+    padding: 0 10.5px;
+    border-width: 1.5px;
+    border-color: var(--ts-border-accent);
+    background-color: var(--ts-bg-subtle);
+  }
+
+  .ts-timeline-connector {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    border-top: 2px solid var(--ts-border-accent);
+    animation: ts-timeline-connect var(--ts-duration-slow) var(--ts-ease-out);
+    transform-origin: left;
+  }
+
+  /* The short mark where the line meets the card. */
+  .ts-timeline-connector::after {
+    content: '';
+    position: absolute;
+    top: -9px;
+    right: 0;
+    height: 16px;
+    border-right: 2px solid var(--ts-border-accent);
+  }
+
+  @keyframes ts-timeline-connect {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* For screen readers: the full date of an event, and events selected elsewhere. */
+  .ts-timeline-spoken,
+  .ts-timeline-status {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (forced-colors: active) {
+    .ts-timeline-event[data-selected] .ts-timeline-label {
+      border-color: Highlight;
+    }
+  }
+}

@@ -5,8 +5,8 @@ export const LABEL_PITCH = 42;
  * The length of the line from the first moment to the last. Half a label fits before it and
  * half after it, so labels at the ends aren't cut off.
  */
-export const getLength = (availableSpace: number, zoom: number) =>
-  Math.max(0, availableSpace * zoom - LABEL_PITCH);
+export const getLength = (availableSpace: number, zoom: number, pitch = LABEL_PITCH) =>
+  Math.max(0, availableSpace * zoom - pitch);
 
 type Space = {
   /** The least space between the centers of two labels. */
@@ -55,8 +55,8 @@ type Turns = {
   step: number;
 };
 
-/** A line is straight when its label moved less than this. */
-const STRAIGHT = 1;
+/** A line stays straight when its label moved less than this. A tiny bend looks like a glitch. */
+const STRAIGHT = 4;
 
 /**
  * Where the line from each dot turns toward its label, or null when the line is straight.

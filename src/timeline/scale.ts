@@ -1,4 +1,10 @@
-import { dateToNumber, formatDate, yearToNumber, type TimelineDate } from './dates';
+import {
+  dateToNumber,
+  endToNumber,
+  formatDate,
+  yearToNumber,
+  type TimelineDate,
+} from './dates';
 
 /** The first and last moment on a timeline, as numbers from `dateToNumber`. */
 export type TimelineRange = { start: number; end: number };
@@ -43,7 +49,7 @@ const stepAfter = (moment: number, step: number) => {
 
 /**
  * The range that fits every date, rounded out to even years. `start` and `end` replace either
- * side. Returns null when there is nothing to show.
+ * side, and `end` includes its whole year, month or day. Returns null when there is nothing to show.
  */
 export const getRange = (
   dates: readonly TimelineDate[],
@@ -65,7 +71,7 @@ export const getRange = (
     start: start
       ? dateToNumber(start)
       : stepToNumber(startIndex - (isPoint ? 1 : 0), step),
-    end: end ? dateToNumber(end) : stepToNumber(endIndex + (isPoint ? 1 : 0), step),
+    end: end ? endToNumber(end) : stepToNumber(endIndex + (isPoint ? 1 : 0), step),
   };
   if (range.end <= range.start) {
     throw new RangeError('The end of a timeline has to be after its start.');

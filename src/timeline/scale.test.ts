@@ -25,10 +25,10 @@ describe('getRange', () => {
   it('lets the app set either side', () => {
     const dates = years(1773, 1969);
     expect(getRange(dates, { start: { year: 1700 } })?.start).toBe(1700);
-    expect(getRange(dates, { end: { year: 2025 } })?.end).toBe(2025);
+    expect(getRange(dates, { end: { year: 2025 } })?.end).toBe(2026);
     expect(getRange([], { start: { year: 1700 }, end: { year: 1800 } })).toEqual({
       start: 1700,
-      end: 1800,
+      end: 1801,
     });
   });
 

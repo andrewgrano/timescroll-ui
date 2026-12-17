@@ -1,4 +1,9 @@
-import { dateToNumber, sortEvents, type TimelineDate, type TimelineEvent } from './dates';
+import {
+  dateToNumber,
+  getVisibleEvents,
+  type TimelineDate,
+  type TimelineEvent,
+} from './dates';
 import { LABEL_PITCH } from './labels';
 import { getRange } from './scale';
 
@@ -24,13 +29,14 @@ export const getSuggestedZoom = (
   events: readonly TimelineEvent[],
   { availableSpace, start, end }: SuggestedZoomOptions,
 ) => {
+  const visible = getVisibleEvents(events, { start, end });
   const range = getRange(
-    events.map(({ date }) => date),
+    visible.map(({ date }) => date),
     { start, end },
   );
   if (!range || availableSpace <= 0) return 1;
 
-  const moments = sortEvents(events).map(({ date }) => dateToNumber(date));
+  const moments = visible.map(({ date }) => dateToNumber(date));
   const zooms = moments
     .map((moment, index) => {
       const before = moment - (moments[index - 1] ?? -Infinity);

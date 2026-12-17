@@ -57,6 +57,11 @@ const checkDate = ({ year, month, day }: TimelineDate) => {
  */
 export const yearToNumber = (year: number) => (year < 0 ? year + 1 : year);
 
+const getDays = (month: number) => MONTHS[month - 1]?.days ?? 0;
+
+const getDaysBefore = (month: number) =>
+  MONTHS.slice(0, month - 1).reduce((sum, { days }) => sum + days, 0);
+
 /**
  * Turns a date into a number of years, with the month and day as a fraction. A rough date is
  * the start of its period, so 1865 is the same as January 1, 1865.
@@ -64,8 +69,19 @@ export const yearToNumber = (year: number) => (year < 0 ? year + 1 : year);
 export const dateToNumber = (date: TimelineDate) => {
   checkDate(date);
   const { year, month = 1, day = 1 } = date;
-  const daysBefore = MONTHS.slice(0, month - 1).reduce((sum, { days }) => sum + days, 0);
-  return yearToNumber(year) + (daysBefore + day - 1) / DAYS_IN_YEAR;
+  return yearToNumber(year) + (getDaysBefore(month) + day - 1) / DAYS_IN_YEAR;
+};
+
+/**
+ * Where a date's period is over, as a number of years. For 1865 that is the start of 1866, and
+ * for April 1865 it is the start of May.
+ */
+export const endToNumber = (date: TimelineDate) => {
+  checkDate(date);
+  const { year, month, day } = date;
+  const days =
+    month === undefined ? DAYS_IN_YEAR : getDaysBefore(month) + (day ?? getDays(month));
+  return yearToNumber(year) + days / DAYS_IN_YEAR;
 };
 
 const formatYear = (year: number) => {
@@ -94,3 +110,16 @@ export const sortEvents = <Event extends TimelineEvent>(events: readonly Event[]
     .map((event) => ({ event, position: dateToNumber(event.date) }))
     .sort((a, b) => a.position - b.position)
     .map(({ event }) => event);
+
+/** The events a timeline shows, in order. Those before `start` or after `end` are left out. */
+export const getVisibleEvents = <Event extends TimelineEvent>(
+  events: readonly Event[],
+  { start, end }: { start?: TimelineDate; end?: TimelineDate } = {},
+) => {
+  const first = start ? dateToNumber(start) : -Infinity;
+  const last = end ? endToNumber(end) : Infinity;
+  return sortEvents(events).filter(({ date }) => {
+    const moment = dateToNumber(date);
+    return moment >= first && moment < last;
+  });
+};
