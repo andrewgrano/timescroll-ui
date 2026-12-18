@@ -13,6 +13,7 @@ import {
 } from 'react';
 import {
   formatDate,
+  formatShortDate,
   getVisibleEvents,
   type TimelineDate,
   type TimelineEvent,
@@ -70,9 +71,12 @@ export type TimelineProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
 
 const getDateText = ({ date, dateLabel }: TimelineEvent) => dateLabel ?? formatDate(date);
 
-/** The labels only have room for the year. */
-const getShortDate = ({ date, dateLabel }: TimelineEvent) =>
-  dateLabel ?? formatDate({ year: date.year });
+/**
+ * The labels have room for the year. Once the ruler shows months, they add the month and day,
+ * since many events can share a year.
+ */
+const getShortDate = ({ date, dateLabel }: TimelineEvent, showMonths: boolean) =>
+  dateLabel ?? (showMonths ? formatShortDate(date) : formatDate({ year: date.year }));
 
 const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length));
 
@@ -215,6 +219,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
     const first = placements[0];
     const last = placements.at(-1);
     const labeled = ticks.filter(({ label }) => label);
+    const showMonths = labeled.some(({ isMonth }) => isMonth);
 
     return (
       <div
@@ -232,7 +237,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
             <div
               className="ts-timeline-years"
               aria-hidden="true"
-              data-months={labeled.some(({ isMonth }) => isMonth) || undefined}
+              data-months={showMonths || undefined}
               style={{ width: `${longest(labeled.map(({ label = '' }) => label))}ch` }}
             >
               {labeled.map(({ label, position, isMonth }) => (
@@ -280,7 +285,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
                 style={
                   {
                     '--ts-timeline-leader': `${leader}px`,
-                    '--ts-timeline-date': `${longest(visible.map(getShortDate))}ch`,
+                    '--ts-timeline-date': `${longest(visible.map((event) => getShortDate(event, showMonths)))}ch`,
                   } as CSSProperties
                 }
               >
@@ -324,7 +329,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
                           </g>
                         </svg>
                         <span className="ts-timeline-date" aria-hidden="true">
-                          {getShortDate(event)}
+                          {getShortDate(event, showMonths)}
                         </span>
                         <span className="ts-timeline-label">{event.title}</span>
                         <span className="ts-timeline-spoken">, {getDateText(event)}</span>

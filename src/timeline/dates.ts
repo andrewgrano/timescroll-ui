@@ -105,6 +105,15 @@ export const formatDate = (date: TimelineDate) => {
   return date.day ? `${month} ${date.day}, ${year}` : `${month} ${year}`;
 };
 
+/** Like `formatDate`, with short month names: "Apr 3, 1865", "Apr 1865" or "44 BC". */
+export const formatShortDate = (date: TimelineDate) => {
+  checkDate(date);
+  const year = formatYear(date.year);
+  if (!date.month) return year;
+  const month = shortMonthName(date.month);
+  return date.day ? `${month} ${date.day}, ${year}` : `${month} ${year}`;
+};
+
 /**
  * Returns the events from earliest to latest, as a new array. Events with the same date keep
  * their order.

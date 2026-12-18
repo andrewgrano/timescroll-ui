@@ -110,6 +110,11 @@ Once labeled years would be closer than 80 pixels, the labels switch to months: 
 or 1 months, with the year on January. Years then use the primary text color, so they stand out
 from the months.
 
+The events follow the ruler. They show only the year until the ruler shows months, then add the
+short month and day ("Jul 4, 1776"), since many events can share a year. Showing the full date
+all the time would push every title about 12 characters to the right. The stacked layout has no
+ruler, so it always shows the year.
+
 ## Zoom goes from 1 to where every month has a label
 
 Zoom 1 fits the whole timeline, so zooming out further only leaves empty space. Past the point

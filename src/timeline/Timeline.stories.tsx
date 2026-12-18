@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState } from 'react';
-import { americanEvents, romanEvents } from '../../stories/events';
+import { americanEvents, events1776, romanEvents } from '../../stories/events';
 import { Button } from '../button/Button';
 import { Card, CardBody, CardFooter, CardHeader, CardTitle } from '../card/Card';
 import { Pagination } from '../pagination/Pagination';
@@ -176,6 +176,28 @@ export const SmallScreen: Story = {
             />
           </CardFooter>
         </Card>
+      </div>
+    );
+  },
+};
+
+/**
+ * Over a short time, such as one year, the ruler shows months. The events then show their month
+ * and day too, since many of them share a year. `start` and `end` make the timeline cover all of
+ * 1776, not just the time between the first and last event.
+ */
+export const OneYear: Story = {
+  render: function Render() {
+    const [selectedId, setSelectedId] = useState('declaration');
+    return (
+      <div className="doc-tall">
+        <Timeline
+          events={events1776}
+          selectedId={selectedId}
+          onSelectedIdChange={setSelectedId}
+          start={{ year: 1776 }}
+          end={{ year: 1776 }}
+        />
       </div>
     );
   },
