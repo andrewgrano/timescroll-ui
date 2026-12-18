@@ -104,6 +104,19 @@ Figma design.
 Labeled ticks are 1, 2 or 5 years apart, or those numbers times 10, 100 and so on. Zooming
 picks the step that keeps them readable. Between single years the short ticks are months.
 
+## Months appear when there is room
+
+Once labeled years would be closer than 80 pixels, the labels switch to months: every 6, 3, 2
+or 1 months, with the year on January. Years then use the primary text color, so they stand out
+from the months.
+
+## Zoom goes from 1 to where every month has a label
+
+Zoom 1 fits the whole timeline, so zooming out further only leaves empty space. Past the point
+where every month has a label, zooming in shows nothing new. That point depends on how many years
+the timeline covers and its height, so it is a function, `getMaxZoom`, not a fixed number. The
+app uses it to stop its zoom button, and Timeline ignores anything past it.
+
 ## The app controls the timeline
 
 The app holds the zoom and the selected event, and passes them in. Zoom buttons, `Pagination`

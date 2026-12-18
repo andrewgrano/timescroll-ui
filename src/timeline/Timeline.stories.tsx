@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { americanEvents, romanEvents } from '../../stories/events';
 import { Button } from '../button/Button';
 import { Card, CardBody, CardFooter, CardHeader, CardTitle } from '../card/Card';
 import { Pagination } from '../pagination/Pagination';
 import { formatDate, sortEvents } from './dates';
-import { getSuggestedZoom } from './suggestedZoom';
+import { getMaxZoom, getSuggestedZoom } from './zoom';
 import { Timeline, type TimelineActions } from './Timeline';
 
 /**
@@ -20,7 +20,7 @@ const meta = {
   component: Timeline,
   tags: ['autodocs'],
   args: { events: americanEvents, onSelectedIdChange: () => {} },
-  argTypes: { zoom: { control: { type: 'range', min: 1, max: 10, step: 0.1 } } },
+  argTypes: { zoom: { control: { type: 'range', min: 1, max: 300, step: 1 } } },
 } satisfies Meta<typeof Timeline>;
 export default meta;
 
@@ -54,7 +54,15 @@ export const FullExample: Story = {
   render: function Render() {
     const events = sortEvents(americanEvents);
     const timeline = useRef<TimelineActions>(null);
+    const root = useRef<HTMLDivElement>(null);
     const [zoom, setZoom] = useState(1);
+    const [maxZoom, setMaxZoom] = useState(1);
+    // Every month has a label at the most zoomed in. It depends on the timeline's height.
+    useEffect(() => {
+      setMaxZoom(
+        getMaxZoom(americanEvents, { availableSpace: root.current?.clientHeight ?? 0 }),
+      );
+    }, []);
     const [selectedId, setSelectedId] = useState<string | null>('richmond');
     const index = events.findIndex(({ id }) => id === selectedId);
     const event = events[index];
@@ -65,12 +73,16 @@ export const FullExample: Story = {
           <Button disabled={zoom <= 1} onClick={() => setZoom(Math.max(1, zoom / 1.5))}>
             Zoom out
           </Button>
-          <Button disabled={zoom >= 10} onClick={() => setZoom(Math.min(10, zoom * 1.5))}>
+          <Button
+            disabled={zoom >= maxZoom}
+            onClick={() => setZoom(Math.min(maxZoom, zoom * 1.5))}
+          >
             Zoom in
           </Button>
         </div>
         <div className="doc-timeline">
           <Timeline
+            ref={root}
             events={events}
             selectedId={selectedId}
             onSelectedIdChange={setSelectedId}

@@ -2,6 +2,7 @@ import {
   dateToNumber,
   endToNumber,
   formatDate,
+  shortMonthName,
   yearToNumber,
   type TimelineDate,
 } from './dates';
@@ -14,10 +15,18 @@ export type Tick = {
   position: number;
   /** Only the longer ticks have one. */
   label?: string;
+  /** The label is a month, such as "Apr". Years label the Januaries. */
+  isMonth?: boolean;
 };
 
 /** The space between ticks with a label is at least this many pixels. */
 const MIN_LABEL_SPACE = 80;
+
+/** Months between labels when years are too far apart: 1, 2, 3 or 6. */
+const MONTH_STEPS = [1, 2, 3, 6];
+
+/** The length a year needs for every month to have a label. Zooming in further shows nothing new. */
+export const LENGTH_PER_YEAR_FOR_MONTHS = 12 * MIN_LABEL_SPACE;
 
 /** Rounds up to a step that is easy to count in: 1, 2, 5, 10, 20, 50 and so on. */
 const roundStep = (years: number) => {
@@ -94,10 +103,31 @@ const multiplesInRange = ({ start, end }: TimelineRange, step: number) => {
   return [...years];
 };
 
+/** Every month in the range, with a label every `step` months and the year on January. */
+const getMonthTicks = (range: TimelineRange, length: number, step: number) => {
+  const ticks: Tick[] = [];
+  for (let number = Math.floor(range.start); number <= range.end; number += 1) {
+    const year = number > 0 ? number : number - 1;
+    for (let month = 1; month <= 12; month += 1) {
+      const moment = dateToNumber({ year, month });
+      if (moment < range.start || moment > range.end) continue;
+      const tick = { position: getPosition(moment, range, length) };
+      if ((month - 1) % step !== 0) ticks.push(tick);
+      else if (month === 1) ticks.push({ ...tick, label: formatDate({ year }) });
+      else ticks.push({ ...tick, label: shortMonthName(month), isMonth: true });
+    }
+  }
+  return ticks;
+};
+
 /** The ticks along a timeline. Zooming in changes the length, which changes the steps. */
 export const getTicks = (range: TimelineRange, length: number): Tick[] => {
   if (length <= 0) return [];
-  const step = roundStep((MIN_LABEL_SPACE * (range.end - range.start)) / length);
+  const yearsPerLabel = (MIN_LABEL_SPACE * (range.end - range.start)) / length;
+  const monthStep = MONTH_STEPS.find((months) => months / 12 >= yearsPerLabel);
+  if (monthStep) return getMonthTicks(range, length, monthStep);
+
+  const step = roundStep(yearsPerLabel);
   const toTick = (moment: number) => ({ position: getPosition(moment, range, length) });
 
   const labeled = multiplesInRange(range, step);

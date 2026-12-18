@@ -47,6 +47,15 @@
     transform: translateY(-50%);
   }
 
+  /* Between months, the years need to stand out. */
+  .ts-timeline-years[data-months] .ts-timeline-year {
+    color: var(--ts-text-primary);
+  }
+
+  .ts-timeline-years[data-months] .ts-timeline-year[data-month] {
+    color: var(--ts-text-muted);
+  }
+
   /* --ts-timeline-axis is the distance from the left to the middle of the line. */
   .ts-timeline-track {
     --ts-timeline-axis: 36px;

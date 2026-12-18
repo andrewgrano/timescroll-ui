@@ -5,15 +5,16 @@ import {
   type TimelineEvent,
 } from './dates';
 import { LABEL_PITCH } from './labels';
-import { getRange } from './scale';
+import { LARGEST_PITCH } from './layout';
+import { getRange, LENGTH_PER_YEAR_FOR_MONTHS } from './scale';
 
-/** Zooming in further makes a timeline too long to find your way around. */
-const MAX_ZOOM = 10;
+/** A suggested zoom never goes past this, even when some events are very close. */
+const MAX_SUGGESTED_ZOOM = 10;
 
 /** How many of the events should have room for their label. */
 const SHARE_WITH_ROOM = 0.75;
 
-type SuggestedZoomOptions = {
+type ZoomOptions = {
   /** The height of the timeline in pixels. */
   availableSpace: number;
   /** Pass these if you pass them to the timeline. */
@@ -27,7 +28,7 @@ type SuggestedZoomOptions = {
  */
 export const getSuggestedZoom = (
   events: readonly TimelineEvent[],
-  { availableSpace, start, end }: SuggestedZoomOptions,
+  { availableSpace, start, end }: ZoomOptions,
 ) => {
   const visible = getVisibleEvents(events, { start, end });
   const range = getRange(
@@ -47,9 +48,28 @@ export const getSuggestedZoom = (
       return (length + LABEL_PITCH) / availableSpace;
     })
     // Events on nearly the same date stay crowded at any zoom, so they don't count.
-    .filter((zoom) => zoom <= MAX_ZOOM)
+    .filter((zoom) => zoom <= MAX_SUGGESTED_ZOOM)
     .sort((a, b) => a - b);
 
   const zoom = zooms[Math.ceil(zooms.length * SHARE_WITH_ROOM) - 1] ?? 1;
-  return Math.max(1, Math.ceil(zoom * 10) / 10);
+  const maxZoom = getMaxZoom(events, { availableSpace, start, end });
+  return Math.min(maxZoom, Math.max(1, Math.ceil(zoom * 10) / 10));
+};
+
+/**
+ * The most a timeline can zoom in, which is when every month has a label. Use it to stop a zoom
+ * button. The timeline never zooms in further, even if asked to.
+ */
+export const getMaxZoom = (
+  events: readonly TimelineEvent[],
+  { availableSpace, start, end }: ZoomOptions,
+) => {
+  const range = getRange(
+    getVisibleEvents(events, { start, end }).map(({ date }) => date),
+    { start, end },
+  );
+  if (!range || availableSpace <= 0) return 1;
+  const length = LENGTH_PER_YEAR_FOR_MONTHS * (range.end - range.start);
+  // The opposite of getLength, using the larger pitch so narrow timelines get there too.
+  return Math.max(1, (length + LARGEST_PITCH) / availableSpace);
 };

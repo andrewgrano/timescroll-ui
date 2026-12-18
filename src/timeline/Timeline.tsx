@@ -19,9 +19,10 @@ import {
 } from './dates';
 import { useBrowserLayoutEffect, useSize, useSmoothZoom } from './hooks';
 import { getLayout, type Placement } from './layout';
+import { getMaxZoom } from './zoom';
 
-/** Zooming out further would leave nothing to see. */
-const MIN_ZOOM = 0.1;
+/** Zoom 1 already fits the whole timeline, so zooming out further only leaves empty space. */
+const MIN_ZOOM = 1;
 
 export type TimelineActions = {
   /** Moves the keyboard focus to an event, such as when its card closes. */
@@ -43,7 +44,10 @@ export type TimelineProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
   onSelectedIdChange: (id: string) => void;
   /** `scaled` places events by date. `stacked` spaces them evenly. */
   layout?: 'scaled' | 'stacked';
-  /** At 1 the whole timeline fits its height. At 2 it is twice as long, and scrolls. */
+  /**
+   * At 1 the whole timeline fits its height. At 2 it is twice as long, and scrolls. Months get
+   * labels once there is room. It goes from 1 to `getMaxZoom`, where every month has a label.
+   */
   zoom?: number;
   /**
    * Where the timeline starts, such as `{ year: 1800 }`, `{ year: 1865, month: 4, day: 3 }` or
@@ -95,11 +99,20 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
     useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
 
     const { width, height, isMeasured } = useSize(rootRef);
-    const currentZoom = useSmoothZoom(Math.max(MIN_ZOOM, zoom), rootRef);
     const visible = useMemo(
       () => getVisibleEvents(events, { start, end }),
       [events, start, end],
     );
+    // Before the height is known, the limit can't be either.
+    const maxZoom = useMemo(
+      () =>
+        height > 0
+          ? getMaxZoom(visible, { availableSpace: height, start, end })
+          : Infinity,
+      [visible, height, start, end],
+    );
+    const targetZoom = Math.min(maxZoom, Math.max(MIN_ZOOM, zoom));
+    const currentZoom = useSmoothZoom(targetZoom, rootRef);
     const { isNarrow, size, padding, leader, ticks, placements } = useMemo(
       () =>
         getLayout(visible, {
@@ -143,7 +156,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
         label + padding * 2 <= root.scrollTop + view;
       if (!isInView && top !== root.scrollTop) {
         const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const isZooming = currentZoom !== Math.max(MIN_ZOOM, zoom);
+        const isZooming = currentZoom !== targetZoom;
         root.scrollTo({
           top,
           behavior: isFirst || isCalm || isZooming ? 'instant' : 'smooth',
@@ -157,7 +170,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
           ? ''
           : `${event.title}, ${getDateText(event)}`;
       }
-    }, [selectedId, visible, placements, padding, currentZoom, zoom, isMeasured]);
+    }, [selectedId, visible, placements, padding, currentZoom, targetZoom, isMeasured]);
 
     const focusEvent = (index: number) => getButtons(rootRef.current)[index]?.focus();
     useImperativeHandle(
@@ -201,7 +214,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
     const hasConnector = showConnector && !isNarrow;
     const first = placements[0];
     const last = placements.at(-1);
-    const years = ticks.filter(({ label }) => label);
+    const labeled = ticks.filter(({ label }) => label);
 
     return (
       <div
@@ -219,10 +232,16 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
             <div
               className="ts-timeline-years"
               aria-hidden="true"
-              style={{ width: `${longest(years.map(({ label = '' }) => label))}ch` }}
+              data-months={labeled.some(({ isMonth }) => isMonth) || undefined}
+              style={{ width: `${longest(labeled.map(({ label = '' }) => label))}ch` }}
             >
-              {years.map(({ label, position }) => (
-                <span key={label} className="ts-timeline-year" style={{ top: position }}>
+              {labeled.map(({ label, position, isMonth }) => (
+                <span
+                  key={position}
+                  className="ts-timeline-year"
+                  data-month={isMonth || undefined}
+                  style={{ top: position }}
+                >
                   {label}
                 </span>
               ))}
@@ -241,7 +260,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
                 <path
                   className="ts-timeline-ticks"
                   data-labeled=""
-                  d={years.map(({ position }) => `M2 ${position}H70`).join('')}
+                  d={labeled.map(({ position }) => `M2 ${position}H70`).join('')}
                 />
               </svg>
             )}

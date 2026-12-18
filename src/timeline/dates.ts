@@ -57,6 +57,10 @@ const checkDate = ({ year, month, day }: TimelineDate) => {
  */
 export const yearToNumber = (year: number) => (year < 0 ? year + 1 : year);
 
+/** The first three letters of a month's name, such as "Apr". */
+export const shortMonthName = (month: number) =>
+  MONTHS[month - 1]?.name.slice(0, 3) ?? '';
+
 const getDays = (month: number) => MONTHS[month - 1]?.days ?? 0;
 
 const getDaysBefore = (month: number) =>

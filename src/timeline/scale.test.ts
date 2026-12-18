@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateToNumber, type TimelineDate } from './dates';
+import { dateToNumber, yearToNumber, type TimelineDate } from './dates';
 import { getPosition, getRange, getTicks } from './scale';
 
 const years = (...list: number[]): TimelineDate[] => list.map((year) => ({ year }));
@@ -68,12 +68,12 @@ describe('getTicks', () => {
     ]);
   });
 
-  it('shows months between single years', () => {
-    const ticks = getTicks({ start: 1969, end: 1970 }, 600);
+  it('shows unlabeled months between single years', () => {
+    const ticks = getTicks({ start: 1969, end: 1970 }, 80);
     expect(ticks).toHaveLength(13);
     expect(ticks.filter(({ label }) => label)).toEqual([
       { position: 0, label: '1969' },
-      { position: 600, label: '1970' },
+      { position: 80, label: '1970' },
     ]);
   });
 
@@ -90,7 +90,10 @@ describe('getTicks', () => {
           expect(ticks.length).toBeLessThan(length / 4);
 
           const labeled = ticks.filter(({ label }) => label);
-          expect(new Set(labeled.map(({ label }) => label)).size).toBe(labeled.length);
+          // Month names repeat, so compare where the labels are.
+          expect(new Set(labeled.map(({ position }) => position)).size).toBe(
+            labeled.length,
+          );
           labeled.slice(1).forEach(({ position }, index) => {
             // Half the usual space is possible next to AD 1, between 2 BC and AD 2.
             expect(position - (labeled[index]?.position ?? 0)).toBeGreaterThanOrEqual(
@@ -101,6 +104,56 @@ describe('getTicks', () => {
       }
     },
   );
+
+  it('labels months once years are far enough apart, with the year on January', () => {
+    const range = { start: 1773, end: 1775 };
+    expect(labels(range, 200)).toEqual(['1773', '1774', '1775']);
+    expect(labels(range, 400)).toEqual(['1773', 'Jul', '1774', 'Jul', '1775']);
+    expect(labels(range, 700)).toEqual([
+      '1773',
+      'Apr',
+      'Jul',
+      'Oct',
+      '1774',
+      'Apr',
+      'Jul',
+      'Oct',
+      '1775',
+    ]);
+    expect(labels(range, 2000)).toHaveLength(25);
+    expect(labels(range, 2000).slice(0, 4)).toEqual(['1773', 'Feb', 'Mar', 'Apr']);
+  });
+
+  it('keeps every month as a tick, and marks month labels', () => {
+    const ticks = getTicks({ start: 1773, end: 1774 }, 600);
+    expect(ticks).toHaveLength(13);
+    expect(ticks.filter(({ isMonth }) => isMonth).map(({ label }) => label)).toEqual([
+      'Mar',
+      'May',
+      'Jul',
+      'Sep',
+      'Nov',
+    ]);
+  });
+
+  it('places the Boston Tea Party just before 1774', () => {
+    const range = { start: 1773, end: 1774 };
+    const tea = getPosition(
+      dateToNumber({ year: 1773, month: 12, day: 16 }),
+      range,
+      1000,
+    );
+    const december = getTicks(range, 1000).find(({ label }) => label === 'Dec');
+    expect(december?.position).toBeLessThan(tea);
+    expect(tea).toBeLessThan(1000);
+  });
+
+  it('labels months across BC and AD', () => {
+    const years = getTicks({ start: yearToNumber(-1), end: 2 }, 2000)
+      .filter(({ label, isMonth }) => label && !isMonth)
+      .map(({ label }) => label);
+    expect(years).toEqual(['1 BC', 'AD 1', 'AD 2']);
+  });
 
   it('waits until the timeline has a length', () => {
     expect(getTicks({ start: 1770, end: 1970 }, 0)).toEqual([]);
