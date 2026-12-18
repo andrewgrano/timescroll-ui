@@ -73,10 +73,17 @@ const getDateText = ({ date, dateLabel }: TimelineEvent) => dateLabel ?? formatD
 
 /**
  * The labels have room for the year. Once the ruler shows months, they add the month and day,
- * since many events can share a year.
+ * since many events can share a year. When narrow, that leaves out the year to keep room for
+ * the title.
  */
-const getShortDate = ({ date, dateLabel }: TimelineEvent, showMonths: boolean) =>
-  dateLabel ?? (showMonths ? formatShortDate(date) : formatDate({ year: date.year }));
+const getShortDate = (
+  { date, dateLabel }: TimelineEvent,
+  { showMonths, isNarrow }: { showMonths: boolean; isNarrow: boolean },
+) => {
+  if (dateLabel) return dateLabel;
+  if (!showMonths) return formatDate({ year: date.year });
+  return formatShortDate(date, { withYear: !isNarrow });
+};
 
 const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length));
 
@@ -285,7 +292,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
                 style={
                   {
                     '--ts-timeline-leader': `${leader}px`,
-                    '--ts-timeline-date': `${longest(visible.map((event) => getShortDate(event, showMonths)))}ch`,
+                    '--ts-timeline-date': `${longest(visible.map((event) => getShortDate(event, { showMonths, isNarrow })))}ch`,
                   } as CSSProperties
                 }
               >
@@ -329,7 +336,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
                           </g>
                         </svg>
                         <span className="ts-timeline-date" aria-hidden="true">
-                          {getShortDate(event, showMonths)}
+                          {getShortDate(event, { showMonths, isNarrow })}
                         </span>
                         <span className="ts-timeline-label">{event.title}</span>
                         <span className="ts-timeline-spoken">, {getDateText(event)}</span>

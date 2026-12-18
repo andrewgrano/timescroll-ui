@@ -85,6 +85,14 @@ describe('Timeline', () => {
     expect(screen.getByText('1801', { selector: '.ts-timeline-date' })).toBeVisible();
   });
 
+  it('leaves the year out of month dates when narrow', () => {
+    width = 400;
+    render(<Example events={[events[1]!, { ...events[0]!, date: { year: 1801 } }]} />);
+    expect(screen.getByText('Apr 3', { selector: '.ts-timeline-date' })).toBeVisible();
+    expect(screen.getByText('1801', { selector: '.ts-timeline-date' })).toBeVisible();
+    expect(eventButton('First')).toHaveAccessibleName('First, April 3, 1800');
+  });
+
   it('asks the app to select an event and does not change by itself', async () => {
     const user = userEvent.setup();
     const onSelectedIdChange = vi.fn();

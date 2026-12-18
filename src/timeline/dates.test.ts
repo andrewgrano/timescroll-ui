@@ -76,6 +76,14 @@ describe('formatShortDate', () => {
   ])('writes %o as %s', (date, text) => {
     expect(formatShortDate(date)).toBe(text);
   });
+
+  it.each([
+    [{ year: 1776, month: 7, day: 4 }, 'Jul 4'],
+    [{ year: 1776, month: 9 }, 'Sep'],
+    [{ year: 1776 }, '1776'],
+  ])('writes %o without the year as %s', (date, text) => {
+    expect(formatShortDate(date, { withYear: false })).toBe(text);
+  });
 });
 
 describe('sortEvents', () => {

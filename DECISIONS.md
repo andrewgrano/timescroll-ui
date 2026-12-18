@@ -115,6 +115,9 @@ short month and day ("Jul 4, 1776"), since many events can share a year. Showing
 all the time would push every title about 12 characters to the right. The stacked layout has no
 ruler, so it always shows the year.
 
+When the timeline is narrow, those dates leave out the year ("Jul 4"), or the titles would be cut
+short. The ruler shows the year each January, and screen readers still hear the full date.
+
 ## Zoom goes from 1 to where every month has a label
 
 Zoom 1 fits the whole timeline, so zooming out further only leaves empty space. Past the point
