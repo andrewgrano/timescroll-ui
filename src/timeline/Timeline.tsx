@@ -2,6 +2,7 @@
 
 import {
   forwardRef,
+  useId,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -106,6 +107,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
     ref,
   ) => {
     const rootRef = useRef<HTMLDivElement>(null);
+    const hintId = useId();
     const statusRef = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
 
@@ -314,6 +316,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
                         type="button"
                         className="ts-timeline-button"
                         aria-current={isSelected || undefined}
+                        aria-describedby={hintId}
                         tabIndex={event.id === tabStopId ? 0 : -1}
                         onClick={() => !isSelected && onSelectedIdChange(event.id)}
                         onFocus={() => setTabStop(event.id)}
@@ -352,6 +355,10 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
           </div>
         </div>
         <div ref={statusRef} className="ts-timeline-status" role="status" />
+        {/* Hidden, but screen readers still read it as each event's description. */}
+        <span id={hintId} hidden>
+          Use the up and down arrows to move between events, and Enter to select one.
+        </span>
       </div>
     );
   },

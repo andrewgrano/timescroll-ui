@@ -93,6 +93,13 @@ describe('Timeline', () => {
     expect(eventButton('First')).toHaveAccessibleName('First, April 3, 1800');
   });
 
+  it('tells screen readers how to move between events', () => {
+    render(<Example />);
+    expect(eventButton('First')).toHaveAccessibleDescription(
+      'Use the up and down arrows to move between events, and Enter to select one.',
+    );
+  });
+
   it('asks the app to select an event and does not change by itself', async () => {
     const user = userEvent.setup();
     const onSelectedIdChange = vi.fn();

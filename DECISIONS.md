@@ -150,11 +150,15 @@ Pressing Tab through every event to get past a long timeline would be tiring. Th
 move between events instead. Screen readers hear a numbered list, with the full date of each
 event. Ticks and years are hidden from them, because the dates already say it.
 
+Nothing else tells a screen reader user about the arrow keys, so each event has a description:
+"Use the up and down arrows to move between events, and Enter to select one." Screen readers
+read it after a pause, like their own hints, and skip it when hints are turned off.
+
 ## Labels show the year
 
 A full date on every label makes the timeline hard to scan, so labels show the year and the
-card shows the rest. When the year isn't enough, such as for events in the same month, the app
-can set `dateLabel`.
+card shows the rest. Once the ruler shows months, labels add the month and day (see "Months
+appear when there is room"). The app can set `dateLabel` to write a label itself.
 
 ## The scrollbar moves to the left beside a card
 
