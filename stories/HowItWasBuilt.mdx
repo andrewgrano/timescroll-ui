@@ -1,8 +1,10 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import browserButtons from './images/browser-button-states.png';
 import browserEvents from './images/browser-event-states.png';
+import browserRuler from './images/browser-ruler-months.png';
 import figmaButtons from './images/figma-button-states.png';
 import figmaEvents from './images/figma-event-states.png';
+import figmaRuler from './images/figma-ruler-months.png';
 
 <Meta title="How it was built" />
 
@@ -73,6 +75,27 @@ Timeline events in their default, hover, selected and focus states:
       src={browserEvents}
       width="385"
       alt="The same events and states, drawn by the code."
+    />
+  </figure>
+</div>
+
+The ruler zoomed in to months, with events from 1773 and 1774:
+
+<div className="doc-compare" data-columns="">
+  <figure>
+    <figcaption>Figma</figcaption>
+    <img
+      src={figmaRuler}
+      width="456"
+      alt="A ruler labeled 1773, Apr, Jul, Oct, 1774, Apr and Jul, with a tick for each month. Three events sit on it: Tea Act, Boston Tea Party (selected) and Boston Port Act, each with its full date."
+    />
+  </figure>
+  <figure>
+    <figcaption>Browser</figcaption>
+    <img
+      src={browserRuler}
+      width="456"
+      alt="The same ruler and events, drawn by the code."
     />
   </figure>
 </div>

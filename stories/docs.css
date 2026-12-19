@@ -232,6 +232,17 @@ body {
   text-transform: uppercase;
 }
 
+/* Tall images sit side by side when there is room. */
+.doc-compare[data-columns] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--ts-space-6);
+}
+
+.doc-compare[data-columns] figure {
+  margin: 0;
+}
+
 /* The width attribute keeps both images of a pair at the same scale. */
 .doc-compare img {
   display: block;
