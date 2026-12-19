@@ -11,10 +11,21 @@ import figmaEvents from './images/figma-event-states.png';
 TimeScroll UI started as a redesign of TimeScroll, an app for making timelines. I turned that
 design into a small system: tokens and components in Figma first, then in code.
 
+## Inspiration
+
+The look comes from instruments that measure time and direction: chronograph and dive watches,
+compass roses, and marine and baseplate compasses. The ruler's fine ticks and labeled marks come
+from a watch bezel and the scale on a compass. Dates are set in a monospaced font, like the
+numbers on a dial. The event dots are rings around a center, like a compass pivot, and a
+selected event is marked in brass and red, like a ship's compass and its needle.
+
 ## Small on purpose
 
 A value becomes a token only when more than one component needs it. Everything else stays in
 that component's CSS. Names describe a purpose (`--ts-text-primary`), never a value.
+
+The same goes for components. There are only a few, and each one is there because the timeline
+needed it. A new component, prop or dependency has to have a clear reason.
 
 ## Design and code match
 
@@ -22,41 +33,45 @@ The tokens live in one file in the code, in the
 [Design Tokens Community Group format](https://www.designtokens.org/). Each Figma variable shows
 the name of its CSS variable, so a designer and a developer use the same words.
 
-Each pair below shows a component in Figma and in the browser, in every state.
+Each pair below shows a component in Figma and in the browser.
+
+Buttons in their default, focus and disabled states, with text and with an icon:
 
 <div className="doc-compare">
   <figure>
     <figcaption>Figma</figcaption>
     <img
       src={figmaButtons}
-      width="748"
-      alt="Primary and secondary buttons, with text and with an icon, in their default, hover, pressed, focus and disabled states."
+      width="492"
+      alt="Primary and secondary buttons, with text and with an icon, in their default, focus and disabled states."
     />
   </figure>
   <figure>
     <figcaption>Browser</figcaption>
     <img
       src={browserButtons}
-      width="748"
+      width="492"
       alt="The same buttons and states, drawn by the code."
     />
   </figure>
 </div>
+
+Timeline events in their default, hover, selected and focus states:
 
 <div className="doc-compare">
   <figure>
     <figcaption>Figma</figcaption>
     <img
       src={figmaEvents}
-      width="803"
-      alt="Timeline events at the regular and narrow sizes, in their default, hover, selected and focus states."
+      width="385"
+      alt="Timeline events in their default, hover, selected and focus states."
     />
   </figure>
   <figure>
     <figcaption>Browser</figcaption>
     <img
       src={browserEvents}
-      width="930"
+      width="385"
       alt="The same events and states, drawn by the code."
     />
   </figure>
@@ -73,8 +88,9 @@ starting zoom that gives most events room.
 
 ### Historical dates
 
-JavaScript's `Date` can't say "sometime in 1865", and BC years are awkward with it. A date here
-is a year, with a month and day only when they're known. Negative years are BC.
+JavaScript's `Date` needs a day, month and year, which a timeline doesn't always know, and it
+doesn't handle BC years well. Instead, a date here only needs a year. The month and day are
+optional. BC years are negative, and year 0 is rejected, since 1 BC is followed by AD 1.
 
 ## Accessibility
 
@@ -88,7 +104,7 @@ is a year, with a month and day only when they're known. Negative years are BC.
 ## Working with AI
 
 I made the design decisions and reviewed every step. Claude Code wrote most of the code and the
-tests, and built the Figma components. The rules we settled on are in
+tests, and built the Figma components from mockups I designed. The rules we settled on are in
 [CLAUDE.md](https://github.com/andrewgrano/timescroll-ui/blob/main/CLAUDE.md), so an AI tool
 follows the same standards as a person. The reasons behind them are in
 [DECISIONS.md](https://github.com/andrewgrano/timescroll-ui/blob/main/DECISIONS.md).
