@@ -2,7 +2,9 @@
 
 A React design system for building timelines.
 
-**[See it working in the docs](https://andrewgrano.github.io/timescroll-ui/)**
+**[See it working in the docs](https://andrewgrano.github.io/timescroll-ui/)** ·
+**[Usage guide](https://github.com/andrewgrano/timescroll-ui/blob/main/USAGE.md)**, also in the
+package as `USAGE.md`
 
 Designed and directed by [andrewgrano](https://github.com/andrewgrano), built with Claude
 Code. The reasoning behind the main choices is in [DECISIONS.md](https://github.com/andrewgrano/timescroll-ui/blob/main/DECISIONS.md).
@@ -53,6 +55,10 @@ const App = () => {
   );
 };
 ```
+
+For dates, zoom, a card for the selected event, themes and custom styles, see
+[USAGE.md](https://github.com/andrewgrano/timescroll-ui/blob/main/USAGE.md). It's written for
+people and for AI coding tools.
 
 ## Develop
 

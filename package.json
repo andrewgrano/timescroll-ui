@@ -20,7 +20,8 @@
     "**/*.css"
   ],
   "files": [
-    "dist"
+    "dist",
+    "USAGE.md"
   ],
   "exports": {
     ".": {
