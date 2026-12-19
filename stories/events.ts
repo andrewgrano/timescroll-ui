@@ -83,6 +83,46 @@ export const americanEvents: ExampleEvent[] = [
   },
 ];
 
+/** Events from 1776, for a timeline that covers one year. */
+export const events1776: TimelineEvent[] = [
+  {
+    id: 'common-sense',
+    title: 'Common Sense published',
+    date: { year: 1776, month: 1, day: 10 },
+  },
+  {
+    id: 'boston',
+    title: 'British leave Boston',
+    date: { year: 1776, month: 3, day: 17 },
+  },
+  {
+    id: 'sullivans-island',
+    title: 'Battle of Sullivan’s Island',
+    date: { year: 1776, month: 6, day: 28 },
+  },
+  {
+    id: 'lee-resolution',
+    title: 'Congress votes for independence',
+    date: { year: 1776, month: 7, day: 2 },
+  },
+  {
+    id: 'declaration',
+    title: 'Declaration of Independence',
+    date: { year: 1776, month: 7, day: 4 },
+  },
+  {
+    id: 'long-island',
+    title: 'Battle of Long Island',
+    date: { year: 1776, month: 8, day: 27 },
+  },
+  {
+    id: 'new-york',
+    title: 'British take New York',
+    date: { year: 1776, month: 9, day: 15 },
+  },
+  { id: 'trenton', title: 'Battle of Trenton', date: { year: 1776, month: 12, day: 26 } },
+];
+
 export const romanEvents: TimelineEvent[] = [
   {
     id: 'founding',

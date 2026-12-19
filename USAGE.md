@@ -1,0 +1,250 @@
+# Using TimeScroll UI
+
+How to add `@timescroll/ui` to an existing React app and make it fit. Written for people and
+for AI coding tools. The docs, with working examples, are at
+https://andrewgrano.github.io/timescroll-ui/.
+
+## Set up
+
+```bash
+npm install @timescroll/ui
+```
+
+Import the styles once, near the root of the app:
+
+```tsx
+import '@timescroll/ui/styles.css';
+```
+
+- **React 18 and 19** both work.
+- **Next.js:** only `Timeline` runs in the browser. It already starts with `'use client'`, so it
+  can be used from a server component. The other components render on the server.
+- **Fonts:** the design uses IBM Plex Sans and IBM Plex Mono. The package doesn't include them.
+  Load them in the app, for example with Fontsource, or the system fonts are used.
+- **Language:** dates and the words on built-in buttons (Previous, Next, Close) are in English.
+
+## What's in the package
+
+| Export                                                                                                                                    | What it is                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `Timeline`                                                                                                                                | A vertical timeline of events. The main component.           |
+| `Card`, `CardHeader`, `CardBody`, `CardTitle`, `CardFooter`                                                                               | A panel for the details of an event.                         |
+| `Pagination`                                                                                                                              | Previous and Next buttons with "3 / 12" between them.        |
+| `Button`                                                                                                                                  | Primary or secondary, with text, icons or both.              |
+| `CaretLeftIcon`, `CaretRightIcon`, `ChevronDownIcon`, `CloseIcon`, `HomeIcon`, `MenuIcon`, `MoonIcon`, `PlusIcon`, `ShareIcon`, `SunIcon` | 16px icons in `currentColor`.                                |
+| `sortEvents`, `formatDate`                                                                                                                | Put events in timeline order, and write a date as text.      |
+| `getSuggestedZoom`, `getMaxZoom`                                                                                                          | Pick a starting zoom, and find the most a timeline can zoom. |
+
+Every prop is documented in the type definitions, so an editor shows the details on hover.
+
+Every component passes native HTML props, `className`, `style` and `ref` through to its root
+element.
+
+## Dates
+
+A date is a year, with a month and day only when they're known:
+
+```ts
+{ year: 1865, month: 4, day: 3 } // April 3, 1865
+{ year: 1865, month: 4 }         // April 1865
+{ year: 1865 }                   // 1865
+{ year: -44, month: 3, day: 15 } // March 15, 44 BC
+```
+
+- Write dates as these objects, not JavaScript `Date`s, which always have a day and a time zone.
+- BC years are negative. There is no year 0, so `{ year: 0 }` throws an error.
+- A date that can't exist, such as `{ year: 1865, month: 2, day: 30 }`, also throws.
+- For a date that isn't exact, add `dateLabel` to the event, such as `dateLabel: 'c. 1200'`. The
+  timeline shows it instead of the date.
+
+An event needs an `id`, `title` and `date`. Add any other fields the app uses, such as a
+description:
+
+```ts
+type MyEvent = TimelineEvent & { description: string };
+```
+
+## The timeline
+
+`Timeline` fills the height of its parent, so give the parent a height. The app keeps track of
+the selected event:
+
+```tsx
+const [selectedId, setSelectedId] = useState<string | null>(null);
+
+<div style={{ height: 600 }}>
+  <Timeline events={events} selectedId={selectedId} onSelectedIdChange={setSelectedId} />
+</div>;
+```
+
+- **`layout`:** `scaled` (the default) places events by date, with a ruler. `stacked` spaces them
+  evenly and has no ruler. On small screens, `stacked` usually works better.
+- **`start` and `end`:** set the range shown, such as `start={{ year: 1776 }}` and
+  `end={{ year: 1776 }}` for all of 1776. Events outside it are hidden. Without them, the range
+  fits the events.
+- **`zoom`:** at 1 the whole range fits. Higher numbers make it longer, and it scrolls. The app
+  owns the zoom, such as with zoom buttons. It goes from 1 to `getMaxZoom`, and values outside
+  that are ignored.
+- **Months and days:** once there's room, the ruler labels months, and events show their month
+  and day.
+- **`showConnector`:** draws a line from the selected event to the right edge, to meet a card
+  placed beside the timeline. It's hidden when the timeline is narrower than 480px.
+
+### Zoom buttons
+
+```tsx
+const [zoom, setZoom] = useState(1);
+const root = useRef<HTMLDivElement>(null);
+const [maxZoom, setMaxZoom] = useState(1);
+
+// The limit depends on the timeline's height, so measure it after it renders.
+useEffect(() => {
+  setMaxZoom(getMaxZoom(events, { availableSpace: root.current?.clientHeight ?? 0 }));
+}, [events]);
+
+<Timeline ref={root} events={events} zoom={zoom} /* … */ />
+<Button onClick={() => setZoom(Math.min(maxZoom, zoom * 1.5))} disabled={zoom >= maxZoom}>
+  Zoom in
+</Button>
+```
+
+`getSuggestedZoom(events, { availableSpace })` picks a starting zoom that gives most events room.
+Both take the same `start` and `end` as the timeline, if it has them.
+
+### A card for the selected event
+
+The timeline only says which event is selected. Showing its details is up to the app. A common
+pattern is a card beside the timeline, with Previous and Next:
+
+```tsx
+const ordered = sortEvents(events); // the order of the timeline
+const index = ordered.findIndex(({ id }) => id === selectedId);
+const event = ordered[index];
+const timeline = useRef<TimelineActions>(null);
+
+<Timeline
+  actionsRef={timeline}
+  events={ordered}
+  selectedId={selectedId}
+  onSelectedIdChange={setSelectedId}
+  showConnector
+/>;
+
+{
+  event && (
+    <Card>
+      <CardHeader
+        eyebrow="1861 — 1865"
+        title="The Civil War"
+        onClose={() => {
+          setSelectedId(null);
+          timeline.current?.focusEvent(event.id); // returns the keyboard focus to the timeline
+        }}
+      />
+      <CardBody>
+        <CardTitle subtitle={formatDate(event.date)}>{event.title}</CardTitle>
+        <p>{event.description}</p>
+      </CardBody>
+      <CardFooter>
+        <Pagination
+          page={index + 1}
+          count={ordered.length}
+          onPageChange={(page) => setSelectedId(ordered[page - 1]?.id ?? null)}
+        />
+      </CardFooter>
+    </Card>
+  );
+}
+```
+
+Put the card right after the timeline in the page, so screen reader users reach it next.
+
+`CardHeader` is an `h2` and `CardTitle` is an `h3`.
+
+## Themes
+
+Colors follow the system's light or dark setting. To choose one, set `data-theme` on any
+element. It applies to everything inside, so one section can differ from the rest of the page:
+
+```html
+<html data-theme="dark"></html>
+```
+
+Use `light` or `dark`. Remove the attribute to follow the system again.
+
+## Customize
+
+All styles sit in a cascade layer named `timescroll`, so the app's own CSS wins without
+`!important` or extra specificity.
+
+**If the app has a CSS reset** that sets `padding: 0` or `margin: 0` on everything, put it in a
+layer that comes first, or it will remove spacing from these components:
+
+```css
+@layer reset, timescroll;
+```
+
+**Use the tokens in the app's own CSS**, so it matches:
+
+```css
+.my-panel {
+  padding: var(--ts-space-4);
+  background: var(--ts-bg-panel);
+  color: var(--ts-text-primary);
+  font: var(--ts-type-body);
+}
+```
+
+**Change a token** to change it everywhere. Colors need a value for each theme:
+
+```css
+:root {
+  --ts-border-accent: #3b6ea8;
+  --ts-text-accent: light-dark(#2c5a8f, #8fb4e0);
+  --ts-font-sans: 'Inter', system-ui, sans-serif;
+}
+```
+
+Or set them on one element to change only what's inside it.
+
+**Change one component** with its class names, which start with `ts-`. Variants are data
+attributes:
+
+```css
+.ts-button[data-variant='primary'] {
+  border-radius: var(--ts-radius-md);
+}
+```
+
+### Tokens
+
+| Group    | Tokens                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------ |
+| Surfaces | `--ts-bg-stage` (the page), `--ts-bg-panel`, `--ts-bg-subtle`                                                      |
+| Text     | `--ts-text-primary`, `--ts-text-secondary`, `--ts-text-muted`, `--ts-text-accent`                                  |
+| Borders  | `--ts-border-default`, `--ts-border-strong`, `--ts-border-accent`                                                  |
+| Space    | `--ts-space-0`, `-1` (4px), `-2`, `-3`, `-4`, `-6`, `-8`, `-10`, `-12` (48px)                                      |
+| Radius   | `--ts-radius-none`, `-xs` (2px), `-sm` (4px), `-md` (8px)                                                          |
+| Type     | `--ts-type-display`, `-title`, `-body`, `-meta`, `-caption` (use with `font:`), `--ts-font-sans`, `--ts-font-mono` |
+| Motion   | `--ts-duration-fast`, `-base`, `-slow`, `--ts-ease-out`, `--ts-ease-in-out`                                        |
+| Palette  | `--ts-neutral-100` to `-900`, `--ts-brass-500`, `-700`, `--ts-red-500`                                             |
+
+Prefer the colors with a purpose, such as `--ts-text-primary`. They change with the theme. The
+palette colors don't, so using one picks the same color for both themes.
+
+The durations become 0 when someone prefers reduced motion, so use them for any movement.
+
+## Accessibility
+
+The components handle keyboard use, focus styles and screen reader names. A few things are the
+app's job:
+
+- **Icon-only buttons need a name:** `<Button leadingIcon={<ShareIcon />} aria-label="Share" />`.
+  TypeScript requires one.
+- **Icons are hidden from screen readers** unless they get an `aria-label`.
+- **Return the focus** to the timeline when a card closes, with `focusEvent`, as in the example
+  above.
+- **Check the contrast** of any colors the app changes: at least 4.5:1 for text, in both themes.
+
+The timeline is one Tab stop. The up and down arrows move between events, Home and End go to the
+first and last, and Enter selects.

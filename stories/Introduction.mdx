@@ -1,13 +1,58 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import { IntroExample } from './IntroExample';
 
 <Meta title="Introduction" />
 
 # TimeScroll UI
 
-A React design system for building timelines.
+A React design system for building timelines. Click an event, or use the arrow keys.
 
-TimeScroll UI is in early development. The components are ready, but nothing is published to
-npm yet. Start with Timeline, which has an example of all of them together.
+<IntroExample />
+
+## Install
+
+```bash
+npm install @timescroll/ui
+```
+
+It works with React 18 and 19, and with Next.js. Versions before 1.0 may change how something
+works, and the release notes will say so.
+
+## Use
+
+```tsx
+import { useState } from 'react';
+import { Timeline } from '@timescroll/ui';
+import '@timescroll/ui/styles.css';
+
+const events = [
+  {
+    id: 'caesar',
+    title: 'Assassination of Caesar',
+    date: { year: -44, month: 3, day: 15 },
+  },
+  { id: 'vesuvius', title: 'Eruption of Vesuvius', date: { year: 79 } },
+];
+
+const App = () => {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  return (
+    <div style={{ height: 600 }}>
+      <Timeline
+        events={events}
+        selectedId={selectedId}
+        onSelectedIdChange={setSelectedId}
+      />
+    </div>
+  );
+};
+```
+
+The design uses the fonts IBM Plex Sans and IBM Plex Mono. The package doesn't include them, so
+load them in your app, for example with [Fontsource](https://fontsource.org/fonts/ibm-plex-sans).
+Without them, it uses the system fonts.
+
+Dates, and the words on the Previous, Next and Close buttons, are in English only for now.
 
 ## Themes
 
@@ -18,10 +63,12 @@ unless `data-theme` says otherwise:
 <html data-theme="dark"></html>
 ```
 
-`data-theme` works on any element, so one section of a page can have its own theme. Use
-the theme menu in the toolbar to try it on the Tokens pages.
+`data-theme` works on any element, so one section of a page can have its own theme. Try it with
+the theme menu at the top of this page.
 
-## Using the tokens
+## Use your own styles
+
+Every color, font, space and duration is a CSS variable you can use or change:
 
 ```css
 .my-panel {

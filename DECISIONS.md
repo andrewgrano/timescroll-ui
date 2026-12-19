@@ -104,6 +104,27 @@ Figma design.
 Labeled ticks are 1, 2 or 5 years apart, or those numbers times 10, 100 and so on. Zooming
 picks the step that keeps them readable. Between single years the short ticks are months.
 
+## Months appear when there is room
+
+Once labeled years would be closer than 80 pixels, the labels switch to months: every 6, 3, 2
+or 1 months, with the year on January. Years then use the primary text color, so they stand out
+from the months.
+
+The events follow the ruler. They show only the year until the ruler shows months, then add the
+short month and day ("Jul 4, 1776"), since many events can share a year. Showing the full date
+all the time would push every title about 12 characters to the right. The stacked layout has no
+ruler, so it always shows the year.
+
+When the timeline is narrow, those dates leave out the year ("Jul 4"), or the titles would be cut
+short. The ruler shows the year each January, and screen readers still hear the full date.
+
+## Zoom goes from 1 to where every month has a label
+
+Zoom 1 fits the whole timeline, so zooming out further only leaves empty space. Past the point
+where every month has a label, zooming in shows nothing new. That point depends on how many years
+the timeline covers and its height, so it is a function, `getMaxZoom`, not a fixed number. The
+app uses it to stop its zoom button, and Timeline ignores anything past it.
+
 ## The app controls the timeline
 
 The app holds the zoom and the selected event, and passes them in. Zoom buttons, `Pagination`
@@ -129,16 +150,43 @@ Pressing Tab through every event to get past a long timeline would be tiring. Th
 move between events instead. Screen readers hear a numbered list, with the full date of each
 event. Ticks and years are hidden from them, because the dates already say it.
 
+Nothing else tells a screen reader user about the arrow keys, so each event has a description:
+"Use the up and down arrows to move between events, and Enter to select one." Screen readers
+read it after a pause, like their own hints, and skip it when hints are turned off.
+
 ## Labels show the year
 
 A full date on every label makes the timeline hard to scan, so labels show the year and the
-card shows the rest. When the year isn't enough, such as for events in the same month, the app
-can set `dateLabel`.
+card shows the rest. Once the ruler shows months, labels add the month and day (see "Months
+appear when there is room"). The app can set `dateLabel` to write a label itself.
 
 ## The scrollbar moves to the left beside a card
 
 The connector has to reach the card, and a scrollbar on the right would leave a gap. With
 `showConnector` on, the scrollbar is on the left.
+
+## English only for now
+
+"Previous", "Next", "Close" and the dates are in English. Props to change them can be added
+later without breaking anyone's app, so they wait until an app needs them. For BCE and CE, an
+app can set `dateLabel` on an event.
+
+## Fixed heading levels in Card
+
+The header title is an `h2` and the body title an `h3`, which suits a page with one `h1`. A prop
+can be added later if a page needs other levels.
+
+## Only Timeline runs in the browser
+
+Next.js runs components on the server unless a file starts with `'use client'`. Only
+Timeline needs it. The package is built as separate files, so Button, Card and functions such as
+`sortEvents` still work on the server.
+
+## Releases are automatic, but a person approves them
+
+Changesets collects the release notes and opens a pull request with the new version. Nothing
+reaches npm until someone merges it. npm trusts the GitHub workflow directly, so there is no
+npm password or token to store.
 
 ## Only what Studio needs in the first version
 

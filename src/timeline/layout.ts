@@ -22,6 +22,9 @@ const SIZES = {
   },
 };
 
+/** The most space a label can need, which decides how long a timeline has to be. */
+export const LARGEST_PITCH = Math.max(SIZES.regular.pitch, SIZES.narrow.pitch);
+
 export type Placement = {
   /** The center of the dot. */
   dot: number;

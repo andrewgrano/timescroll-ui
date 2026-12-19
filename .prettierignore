@@ -3,3 +3,4 @@ storybook-static
 coverage
 pnpm-lock.yaml
 src/styles/tokens.css
+CHANGELOG.md

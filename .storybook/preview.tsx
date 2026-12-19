@@ -6,6 +6,7 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '../src/styles/index.css';
 import '../stories/docs.css';
+import { DocsPage } from './DocsPage';
 
 const preview: Preview = {
   globalTypes: {
@@ -30,7 +31,6 @@ const preview: Preview = {
       const root = document.documentElement;
       if (globals.theme === 'system') delete root.dataset.theme;
       else root.dataset.theme = globals.theme;
-      // Docs pages are white, so examples there bring their own background.
       return viewMode === 'docs' ? (
         <div className="doc-canvas">
           <Story />
@@ -43,9 +43,7 @@ const preview: Preview = {
   parameters: {
     backgrounds: { disable: true },
     a11y: { test: 'error' },
-    options: {
-      storySort: { order: ['Introduction', 'Tokens', 'Components'] },
-    },
+    docs: { container: DocsPage },
   },
 };
 

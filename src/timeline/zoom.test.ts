@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { TimelineDate } from './dates';
 import { dateToNumber } from './dates';
 import { getLength, getTurns, LABEL_PITCH, spreadLabels } from './labels';
-import { getPosition, getRange } from './scale';
-import { getSuggestedZoom } from './suggestedZoom';
+import { getPosition, getRange, getTicks } from './scale';
+import { getMaxZoom, getSuggestedZoom } from './zoom';
 
 const eventsIn = (...years: number[]) =>
   years.map((year, index) => ({
@@ -76,5 +76,34 @@ describe('getSuggestedZoom', () => {
   it('is 1 with nothing to show or nowhere to show it', () => {
     expect(getSuggestedZoom([], { availableSpace })).toBe(1);
     expect(getSuggestedZoom(crowded, { availableSpace: 0 })).toBe(1);
+  });
+});
+
+describe('getMaxZoom', () => {
+  it('stops where every month has a label, at both widths', () => {
+    const maxZoom = getMaxZoom(crowded, { availableSpace });
+    const range = getRange(crowded.map(({ date }) => date));
+    if (!range) throw new Error('No range');
+    for (const pitch of [LABEL_PITCH, 52]) {
+      const labeledAt = (zoom: number) =>
+        getTicks(range, getLength(availableSpace, zoom, pitch)).every(
+          ({ label }) => label,
+        );
+      expect(labeledAt(maxZoom)).toBe(true);
+      expect(labeledAt(maxZoom * 0.9)).toBe(false);
+    }
+  });
+
+  it('is never below 1, and is 1 until the height is known', () => {
+    expect(getMaxZoom(eventsIn(1865), { availableSpace: 100_000 })).toBe(1);
+    expect(getMaxZoom(crowded, { availableSpace: 0 })).toBe(1);
+  });
+
+  it('keeps the suggested zoom within the limit', () => {
+    const close = eventsIn(1865, 1865, 1866);
+    const space = 100;
+    expect(getSuggestedZoom(close, { availableSpace: space })).toBeLessThanOrEqual(
+      getMaxZoom(close, { availableSpace: space }),
+    );
   });
 });

@@ -1,0 +1,133 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import browserButtons from './images/browser-button-states.png';
+import browserEvents from './images/browser-event-states.png';
+import browserRuler from './images/browser-ruler-months.png';
+import figmaButtons from './images/figma-button-states.png';
+import figmaEvents from './images/figma-event-states.png';
+import figmaRuler from './images/figma-ruler-months.png';
+
+<Meta title="How it was built" />
+
+# How it was built
+
+TimeScroll UI started as a redesign of TimeScroll, an app for making timelines. I turned that
+design into a small system: tokens and components in Figma first, then in code.
+
+## Small on purpose
+
+A value becomes a token only when more than one component needs it. Everything else stays in
+that component's CSS. Names describe a purpose (`--ts-text-primary`), never a value.
+
+The same goes for components. There are only a few, and each one is there because the timeline
+needed it. A new component, prop or dependency has to have a clear reason.
+
+## Design and code match
+
+The tokens live in one file in the code, in the
+[Design Tokens Community Group format](https://www.designtokens.org/). Each Figma variable shows
+the name of its CSS variable, so a designer and a developer use the same words.
+
+Each pair below shows a component in Figma and in the browser.
+
+Buttons in their default, focus and disabled states, with text and with an icon:
+
+<div className="doc-compare">
+  <figure>
+    <figcaption>Figma</figcaption>
+    <img
+      src={figmaButtons}
+      width="492"
+      alt="Primary and secondary buttons, with text and with an icon, in their default, focus and disabled states."
+    />
+  </figure>
+  <figure>
+    <figcaption>Browser</figcaption>
+    <img
+      src={browserButtons}
+      width="492"
+      alt="The same buttons and states, drawn by the code."
+    />
+  </figure>
+</div>
+
+Timeline events in their default, hover, selected and focus states:
+
+<div className="doc-compare">
+  <figure>
+    <figcaption>Figma</figcaption>
+    <img
+      src={figmaEvents}
+      width="385"
+      alt="Timeline events in their default, hover, selected and focus states."
+    />
+  </figure>
+  <figure>
+    <figcaption>Browser</figcaption>
+    <img
+      src={browserEvents}
+      width="385"
+      alt="The same events and states, drawn by the code."
+    />
+  </figure>
+</div>
+
+The ruler zoomed in to months, with events from 1773 and 1774:
+
+<div className="doc-compare" data-columns="">
+  <figure>
+    <figcaption>Figma</figcaption>
+    <img
+      src={figmaRuler}
+      width="456"
+      alt="A ruler labeled 1773, Apr, Jul, Oct, 1774, Apr and Jul, with a tick for each month. Three events sit on it: Tea Act, Boston Tea Party (selected) and Boston Port Act, each with its full date."
+    />
+  </figure>
+  <figure>
+    <figcaption>Browser</figcaption>
+    <img
+      src={browserRuler}
+      width="456"
+      alt="The same ruler and events, drawn by the code."
+    />
+  </figure>
+</div>
+
+## Design Inspiration
+
+The design inspiration comes from instruments that measure time and direction: chronograph watches, dive watches,
+compass roses, and baseplate compasses. The ruler's fine ticks come
+from the scale on a compass. Dates are set in a monospaced font, like the
+numbers on a dial. The event dots are rings around a center, like a compass pivot.
+Selected events are marked in brass and red, like a ship's compass and its needle.
+
+## The timeline
+
+### Events close together
+
+Some events are bound to fall close together, so the timeline has to keep their labels from
+overlapping. Each dot stays on its true date, and its label moves just enough to fit, joined to
+the dot by a bent line. Zooming in spreads the events out, and the package can suggest a
+starting zoom that gives most events room.
+
+### Historical dates
+
+JavaScript's `Date` needs a day, month and year, which a timeline doesn't always know, and it
+doesn't handle BC years well. Instead, a date here only needs a year. The month and day are
+optional. BC years are negative, and year 0 is rejected, since 1 BC is followed by AD 1.
+
+## Accessibility
+
+- A timeline is a list of buttons with one Tab stop. The arrow keys move between events, so
+  nobody has to press Tab through every event to get past it.
+- Screen readers hear the full date, even though the label shows only the year.
+- Closing the card returns the focus to its event.
+- Tests check the contrast of the text colors in both themes.
+- Motion turns off for people who prefer less of it.
+
+## Working with AI
+
+I made the design decisions and reviewed every step. Claude Code wrote most of the code and the
+tests, and built the Figma components from mockups I designed. The rules we settled on are in
+[CLAUDE.md](https://github.com/andrewgrano/timescroll-ui/blob/main/CLAUDE.md), so an AI tool
+follows the same standards as a person. The reasons behind them are in
+[DECISIONS.md](https://github.com/andrewgrano/timescroll-ui/blob/main/DECISIONS.md).

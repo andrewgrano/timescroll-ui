@@ -57,6 +57,10 @@ const checkDate = ({ year, month, day }: TimelineDate) => {
  */
 export const yearToNumber = (year: number) => (year < 0 ? year + 1 : year);
 
+/** The first three letters of a month's name, such as "Apr". */
+export const shortMonthName = (month: number) =>
+  MONTHS[month - 1]?.name.slice(0, 3) ?? '';
+
 const getDays = (month: number) => MONTHS[month - 1]?.days ?? 0;
 
 const getDaysBefore = (month: number) =>
@@ -99,6 +103,19 @@ export const formatDate = (date: TimelineDate) => {
   const month = date.month && MONTHS[date.month - 1]?.name;
   if (!month) return year;
   return date.day ? `${month} ${date.day}, ${year}` : `${month} ${year}`;
+};
+
+/**
+ * Like `formatDate`, with short month names: "Apr 3, 1865", "Apr 1865" or "44 BC". Without the
+ * year, a date with a month is "Apr 3" or "Apr".
+ */
+export const formatShortDate = (date: TimelineDate, { withYear = true } = {}) => {
+  checkDate(date);
+  const year = formatYear(date.year);
+  if (!date.month) return year;
+  const monthDay = [shortMonthName(date.month), date.day].filter(Boolean).join(' ');
+  if (!withYear) return monthDay;
+  return date.day ? `${monthDay}, ${year}` : `${monthDay} ${year}`;
 };
 
 /**

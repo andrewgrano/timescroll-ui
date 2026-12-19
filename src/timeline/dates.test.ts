@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { dateToNumber, formatDate, sortEvents, type TimelineDate } from './dates';
+import {
+  dateToNumber,
+  formatDate,
+  formatShortDate,
+  sortEvents,
+  type TimelineDate,
+} from './dates';
 
 describe('dateToNumber', () => {
   it('has no gap between 1 BC and AD 1', () => {
@@ -58,6 +64,25 @@ describe('formatDate', () => {
     [{ year: -12000 }, '12,000 BC'],
   ])('writes %o as %s', (date, text) => {
     expect(formatDate(date)).toBe(text);
+  });
+});
+
+describe('formatShortDate', () => {
+  it.each([
+    [{ year: 1776, month: 7, day: 4 }, 'Jul 4, 1776'],
+    [{ year: 1776, month: 9 }, 'Sep 1776'],
+    [{ year: 1776 }, '1776'],
+    [{ year: -44, month: 3, day: 15 }, 'Mar 15, 44 BC'],
+  ])('writes %o as %s', (date, text) => {
+    expect(formatShortDate(date)).toBe(text);
+  });
+
+  it.each([
+    [{ year: 1776, month: 7, day: 4 }, 'Jul 4'],
+    [{ year: 1776, month: 9 }, 'Sep'],
+    [{ year: 1776 }, '1776'],
+  ])('writes %o without the year as %s', (date, text) => {
+    expect(formatShortDate(date, { withYear: false })).toBe(text);
   });
 });
 

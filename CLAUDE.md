@@ -7,6 +7,7 @@ before changing how something works.
 
 - `pnpm check` must pass before any commit. It runs tokens, types, lint, tests and build.
 - `pnpm storybook` runs the docs on port 6006.
+- `pnpm changeset` describes a change for the release notes. Add one when the package changes.
 - `pnpm tokens` regenerates `src/styles/tokens.css`. Never edit that file.
 
 ## Styles
@@ -36,6 +37,7 @@ before changing how something works.
 
 - Pass native HTML props, `className`, `style` and `ref` through to the root element.
 - Support React 18 and 19, so use `forwardRef`.
+- Start a component file with `'use client'` if it uses state, effects or refs of its own.
 - Values the app controls use a value and an `on…Change` pair: `page` and `onPageChange`.
 - Icons are separate components (`ShareIcon`), not `<Icon name="share" />`. They use
   `currentColor`.
