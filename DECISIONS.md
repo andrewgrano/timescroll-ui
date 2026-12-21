@@ -197,7 +197,7 @@ Version 1 covers browsing a timeline. These are left for later:
 - A drawer. On small screens the Card docks below the timeline instead
 - GSAP. CSS covers the motion so far, and every install would pay for the extra weight
 
-## Danger colors are in Figma before code
+## Danger colors
 
 The Studio redesign needs error messages and a Delete button. `red-500` fails contrast as text in
 dark mode (3.6:1 on the panel), so Figma now has:
@@ -208,6 +208,5 @@ dark mode (3.6:1 on the panel), so Figma now has:
   pressed reuse the secondary colors, so no more reds are needed. The red text passes 4.5:1 on
   every one of them
 
-`red-500` stays for the timeline's needle. These go into `tokens.json` and Button with the form
-components, and `tests/tokens.test.ts` checks them then. Until that happens, Figma is ahead of
-code on purpose.
+`red-500` stays for the timeline's needle. In 0.2 these moved into `tokens.json` and Button, and
+`tests/tokens.test.ts` checks danger text on every surface and on the destructive button.

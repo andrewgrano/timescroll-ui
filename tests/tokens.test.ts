@@ -77,7 +77,7 @@ describe('generated CSS', () => {
 describe.each(['light', 'dark'] as const)('text contrast in the %s theme', (theme) => {
   const surfaces = ['stage', 'panel', 'subtle'];
   const pairs = [
-    ...['primary', 'secondary', 'accent'].flatMap((text) =>
+    ...['primary', 'secondary', 'accent', 'danger'].flatMap((text) =>
       surfaces.map((bg) => [`--ts-text-${text}`, `--ts-bg-${bg}`]),
     ),
     // Muted text is not for bg-subtle. See DECISIONS.md.
@@ -116,10 +116,14 @@ describe('button text contrast', () => {
     ...pairs('secondary', 'background-color').map(
       (bg) => [theme, '--ts-text-primary', bg[theme]] as const,
     ),
+    // Destructive shares the secondary surfaces.
+    ...pairs('destructive', 'background-color').map(
+      (bg) => [theme, '--ts-text-danger', bg[theme]] as const,
+    ),
   ]);
 
-  it('finds the default, hover and pressed colors of both variants', () => {
-    expect(cases).toHaveLength(12);
+  it('finds the default, hover and pressed colors of every variant', () => {
+    expect(cases).toHaveLength(18);
   });
 
   it.each(cases)('%s: %s on %s is at least 4.5:1', (theme, text, background) => {
