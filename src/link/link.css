@@ -1,0 +1,24 @@
+@layer timescroll {
+  /* A class, not a component, so it works on <a> and on any router's link. It takes its size
+     from the text around it. */
+  .ts-link {
+    border-radius: var(--ts-radius-xs);
+    color: var(--ts-text-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: color var(--ts-duration-fast) var(--ts-ease-out);
+  }
+
+  /* Touch screens would leave the hover color on after a tap. */
+  @media (hover: hover) {
+    .ts-link:hover {
+      color: var(--ts-text-accent);
+    }
+  }
+
+  .ts-link:focus-visible {
+    outline: 2px solid var(--ts-border-strong);
+    outline-offset: 2px;
+  }
+}

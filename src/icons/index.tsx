@@ -22,6 +22,11 @@ export const CloseIcon = /* @__PURE__ */ createIcon(
   <path d="m4 4 8 8M12 4l-8 8" />,
 );
 
+export const ExternalLinkIcon = /* @__PURE__ */ createIcon(
+  'ExternalLinkIcon',
+  <path d="M6.667 3.333H4a.667.667 0 0 0-.667.667v8c0 .368.299.667.667.667h8a.667.667 0 0 0 .667-.667V9.333M9.333 3.333h3.334v3.334M12.667 3.333 7.333 8.667" />,
+);
+
 export const HomeIcon = /* @__PURE__ */ createIcon(
   'HomeIcon',
   <path d="m2 7 6-5 6 5M3.333 6.333V14h9.334V6.333M6 14V9.333h4V14" />,
