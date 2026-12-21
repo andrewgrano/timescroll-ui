@@ -32,9 +32,9 @@ import '@timescroll/ui/styles.css';
 | `EventList`                                                                                                                                                   | The same events as a plain list, for scanning and editing.   |
 | `Card`, `CardHeader`, `CardBody`, `CardTitle`, `CardFooter`                                                                                                   | A panel for the details of an event.                         |
 | `Dialog`                                                                                                                                                      | A modal dialog for a message or a form.                      |
-| `Field`, `Input`, `Textarea`, `Select`                                                                                                                        | A label, helper and error around a text box or a select.     |
+| `Field`, `Input`, `Textarea`, `Select`, `useFieldControl`                                                                                                     | A label, helper and error around a text box or a select.     |
 | `DateField`                                                                                                                                                   | A year, BC or AD, and an optional month and day.             |
-| `SegmentedControl`                                                                                                                                            | One choice from two or three, side by side.                  |
+| `SegmentedControl`                                                                                                                                            | One choice from a few short options, side by side.           |
 | `EmptyState`                                                                                                                                                  | Takes the place of a list with nothing in it yet.            |
 | `Pagination`                                                                                                                                                  | Previous and Next buttons with "3 / 12" between them.        |
 | `Button`                                                                                                                                                      | Primary, secondary or destructive, with text, icons or both. |
@@ -183,6 +183,17 @@ them with the control, and it marks the control invalid when there is an error:
 
 `Input`, `Textarea` and `Select` are the native elements with TimeScroll styles, so they take the
 usual props. `Select`'s `className` and `style` go on a wrapper that holds its chevron.
+
+A control of your own connects to its Field with `useFieldControl`. Spread its result on the
+element that takes focus:
+
+```tsx
+const ImagePicker = (props: ComponentPropsWithoutRef<'input'>) => (
+  <input type="file" {...useFieldControl(props)} />
+);
+```
+
+Don't put a `DateField` or `SegmentedControl` in a Field. They are groups with their own name.
 
 `DateField` edits a `TimelineDate`. It reports `undefined` while the year is empty or not a
 number, so check for that before saving:

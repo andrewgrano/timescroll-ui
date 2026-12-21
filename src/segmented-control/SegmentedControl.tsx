@@ -8,7 +8,10 @@ export type SegmentedControlOption = {
 };
 
 type BaseProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'onChange'> & {
-  /** Two or three choices. */
+  /**
+   * The choices. Options share the width equally and don't wrap, so keep them few and short.
+   * For more, or for long labels, use a Select.
+   */
   options: readonly SegmentedControlOption[];
   /** The value of the selected option. */
   value: string;

@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { SegmentedControl } from './SegmentedControl';
 
 /**
- * One choice from two or three, side by side. It is a group of radio buttons, so Tab reaches
+ * One choice from a few, side by side. Options share the width equally and don't wrap, so four
+ * short labels fit on a phone. For more, use a Select. It is a group of radio buttons, so Tab reaches
  * the selected option and the arrow keys change it.
  */
 const meta = {
@@ -32,13 +33,14 @@ export const Playground: Story = {
   },
 };
 
-export const ThreeOptions: Story = {
+export const FourOptions: Story = {
   render: function Render() {
     const [value, setValue] = useState('month');
     return (
       <SegmentedControl
         aria-label="Zoom"
         options={[
+          { value: 'decade', label: 'Decade' },
           { value: 'year', label: 'Year' },
           { value: 'month', label: 'Month' },
           { value: 'day', label: 'Day' },

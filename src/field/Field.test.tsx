@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, type ComponentPropsWithoutRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { Input } from '../input/Input';
 import { Select } from '../input/Select';
 import { Textarea } from '../input/Textarea';
-import { Field } from './Field';
+import { Field, useFieldControl } from './Field';
 
 describe('Field', () => {
   it('labels its control', () => {
@@ -53,6 +53,20 @@ describe('Field', () => {
     );
     expect(screen.getByRole('textbox', { name: 'Details' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Month' })).toBeInTheDocument();
+  });
+
+  it('connects a control of your own through useFieldControl', () => {
+    const Custom = (props: ComponentPropsWithoutRef<'input'>) => (
+      <input type="search" {...useFieldControl(props)} />
+    );
+    render(
+      <Field label="Find" helper="Searches titles." error="Too short.">
+        <Custom />
+      </Field>,
+    );
+    const input = screen.getByRole('searchbox', { name: 'Find' });
+    expect(input).toHaveAccessibleDescription('Searches titles. Too short.');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('passes native props, class names and the ref to its root', () => {

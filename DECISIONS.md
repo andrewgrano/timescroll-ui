@@ -222,7 +222,8 @@ there is no size variant. Figma keeps a Link component, because that's how desig
 
 `Field` connects the label, helper and error through context, so the control inside needs no
 props for it. The Field sets the control's `id`, so the label points at it. `aria-describedby`
-from the app is kept and added to.
+from the app is kept and added to. The hook that does this, `useFieldControl`, is exported, so a control
+from the app or another library can connect too.
 
 ## Select has a wrapper
 

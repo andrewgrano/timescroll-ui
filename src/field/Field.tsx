@@ -23,7 +23,19 @@ type ControlProps = {
   'aria-invalid'?: ComponentPropsWithoutRef<'input'>['aria-invalid'];
 };
 
-/** Connects a control to the Field around it: its label, helper text and error. */
+/**
+ * Connects a control to the Field around it: the label points at it, the helper and error
+ * describe it, and an error marks it invalid. Input, Textarea and Select use it. Call it in a
+ * control of your own and spread the result on the element that takes focus:
+ *
+ * ```tsx
+ * const ImagePicker = (props: ComponentPropsWithoutRef<'input'>) => (
+ *   <input type="file" {...useFieldControl(props)} />
+ * );
+ * ```
+ *
+ * Outside a Field it returns the props unchanged.
+ */
 export const useFieldControl = <P extends ControlProps>(props: P): P => {
   const field = useContext(FieldContext);
   if (!field) return props;
