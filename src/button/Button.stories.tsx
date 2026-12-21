@@ -7,7 +7,10 @@ const meta = {
   component: Button,
   tags: ['autodocs'],
   argTypes: {
-    variant: { control: 'inline-radio', options: ['primary', 'secondary', 'destructive'] },
+    variant: {
+      control: 'inline-radio',
+      options: ['primary', 'secondary', 'destructive'],
+    },
     children: { control: 'text' },
     leadingIcon: { control: false },
     trailingIcon: { control: false },

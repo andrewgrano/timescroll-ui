@@ -58,7 +58,10 @@
       background-color: light-dark(var(--ts-neutral-700), var(--ts-neutral-300));
     }
 
-    .ts-button:is([data-variant='secondary'], [data-variant='destructive']):hover:not(:disabled, [aria-disabled='true']) {
+    .ts-button:is([data-variant='secondary'], [data-variant='destructive']):hover:not(
+        :disabled,
+        [aria-disabled='true']
+      ) {
       background-color: light-dark(var(--ts-neutral-200), var(--ts-neutral-600));
     }
   }
@@ -67,7 +70,10 @@
     background-color: light-dark(var(--ts-neutral-600), var(--ts-neutral-400));
   }
 
-  .ts-button:is([data-variant='secondary'], [data-variant='destructive']):active:not(:disabled, [aria-disabled='true']) {
+  .ts-button:is([data-variant='secondary'], [data-variant='destructive']):active:not(
+      :disabled,
+      [aria-disabled='true']
+    ) {
     background-color: light-dark(var(--ts-neutral-300), var(--ts-neutral-800));
   }
 

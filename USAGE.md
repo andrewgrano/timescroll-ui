@@ -17,23 +17,32 @@ import '@timescroll/ui/styles.css';
 ```
 
 - **React 18 and 19** both work.
-- **Next.js:** only `Timeline` runs in the browser. It already starts with `'use client'`, so it
-  can be used from a server component. The other components render on the server.
+- **Next.js:** components with state, such as `Timeline`, `Dialog` and the form controls, start
+  with `'use client'`, so they can be used from a server component. `Button`, `Card`,
+  `Pagination`, `EmptyState` and the icons render on the server.
 - **Fonts:** the design uses IBM Plex Sans and IBM Plex Mono. The package doesn't include them.
   Load them in the app, for example with Fontsource, or the system fonts are used.
 - **Language:** dates and the words on built-in buttons (Previous, Next, Close) are in English.
 
 ## What's in the package
 
-| Export                                                                                                                                    | What it is                                                   |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `Timeline`                                                                                                                                | A vertical timeline of events. The main component.           |
-| `Card`, `CardHeader`, `CardBody`, `CardTitle`, `CardFooter`                                                                               | A panel for the details of an event.                         |
-| `Pagination`                                                                                                                              | Previous and Next buttons with "3 / 12" between them.        |
-| `Button`                                                                                                                                  | Primary or secondary, with text, icons or both.              |
-| `CaretLeftIcon`, `CaretRightIcon`, `ChevronDownIcon`, `CloseIcon`, `HomeIcon`, `MenuIcon`, `MoonIcon`, `PlusIcon`, `ShareIcon`, `SunIcon` | 16px icons in `currentColor`.                                |
-| `sortEvents`, `formatDate`                                                                                                                | Put events in timeline order, and write a date as text.      |
-| `getSuggestedZoom`, `getMaxZoom`                                                                                                          | Pick a starting zoom, and find the most a timeline can zoom. |
+| Export                                                                                                                                                        | What it is                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `Timeline`                                                                                                                                                    | A vertical timeline of events. The main component.           |
+| `EventList`                                                                                                                                                   | The same events as a plain list, for scanning and editing.   |
+| `Card`, `CardHeader`, `CardBody`, `CardTitle`, `CardFooter`                                                                                                   | A panel for the details of an event.                         |
+| `Dialog`                                                                                                                                                      | A modal dialog for a message or a form.                      |
+| `Field`, `Input`, `Textarea`, `Select`                                                                                                                        | A label, helper and error around a text box or a select.     |
+| `DateField`                                                                                                                                                   | A year, BC or AD, and an optional month and day.             |
+| `SegmentedControl`                                                                                                                                            | One choice from two or three, side by side.                  |
+| `EmptyState`                                                                                                                                                  | Takes the place of a list with nothing in it yet.            |
+| `Pagination`                                                                                                                                                  | Previous and Next buttons with "3 / 12" between them.        |
+| `Button`                                                                                                                                                      | Primary, secondary or destructive, with text, icons or both. |
+| `CaretLeftIcon`, `CaretRightIcon`, `ChevronDownIcon`, `CloseIcon`, `ExternalLinkIcon`, `HomeIcon`, `MenuIcon`, `MoonIcon`, `PlusIcon`, `ShareIcon`, `SunIcon` | 16px icons in `currentColor`.                                |
+| `sortEvents`, `formatDate`                                                                                                                                    | Put events in timeline order, and write a date as text.      |
+| `getSuggestedZoom`, `getMaxZoom`                                                                                                                              | Pick a starting zoom, and find the most a timeline can zoom. |
+
+Links are a class, not a component, so they work with any router: `className="ts-link"`.
 
 Every prop is documented in the type definitions, so an editor shows the details on hover.
 
@@ -161,6 +170,79 @@ Put the card right after the timeline in the page, so screen reader users reach 
 
 `CardHeader` is an `h2` and `CardTitle` is an `h3`.
 
+## Forms
+
+Wrap each control in a `Field`. It connects the label, helper and error, so a screen reader reads
+them with the control, and it marks the control invalid when there is an error:
+
+```tsx
+<Field label="Title" error={titleError}>
+  <Input value={title} onChange={(event) => setTitle(event.target.value)} />
+</Field>
+```
+
+`Input`, `Textarea` and `Select` are the native elements with TimeScroll styles, so they take the
+usual props. `Select`'s `className` and `style` go on a wrapper that holds its chevron.
+
+`DateField` edits a `TimelineDate`. It reports `undefined` while the year is empty or not a
+number, so check for that before saving:
+
+```tsx
+const [date, setDate] = useState<TimelineDate | undefined>(event.date);
+
+<DateField
+  label="Date"
+  helper="Month and day are optional."
+  error={date ? undefined : 'Enter a year.'}
+  value={date}
+  onValueChange={setDate}
+/>;
+```
+
+## Editing events
+
+`EventList` lists the same events as `Timeline`, by date. Pressing one calls
+`onSelectedIdChange`, even when it is already selected, so the app can open it in a `Dialog`:
+
+```tsx
+const [editingId, setEditingId] = useState<string | null>(null);
+
+<EventList
+  aria-label="Events"
+  events={events}
+  selectedId={editingId}
+  onSelectedIdChange={setEditingId}
+/>
+<Dialog
+  open={editingId !== null}
+  onOpenChange={(open) => !open && setEditingId(null)}
+  title="Edit event"
+  size="wide"
+  footer={
+    <>
+      <Button variant="destructive">Delete</Button>
+      <Button onClick={() => setEditingId(null)}>Cancel</Button>
+      <Button variant="primary" type="submit" form="event-form">Save</Button>
+    </>
+  }
+>
+  <form id="event-form">{/* Fields */}</form>
+</Dialog>
+```
+
+Escape and a click outside call `onOpenChange(false)`, but the dialog only closes when `open`
+turns false. To ask "Discard changes?" first, open a second dialog instead of closing. A
+destructive button placed first in the footer sits on the left. A `wide` dialog fills screens
+narrower than 480px.
+
+When the list is empty, show an `EmptyState` in its place:
+
+```tsx
+<EmptyState title="No events yet" action={<Button variant="primary">Add event</Button>}>
+  Add the first event to start your timeline.
+</EmptyState>
+```
+
 ## Themes
 
 Colors follow the system's light or dark setting. To choose one, set `data-theme` on any
@@ -221,13 +303,13 @@ attributes:
 | Group    | Tokens                                                                                                             |
 | -------- | ------------------------------------------------------------------------------------------------------------------ |
 | Surfaces | `--ts-bg-stage` (the page), `--ts-bg-panel`, `--ts-bg-subtle`                                                      |
-| Text     | `--ts-text-primary`, `--ts-text-secondary`, `--ts-text-muted`, `--ts-text-accent`                                  |
-| Borders  | `--ts-border-default`, `--ts-border-strong`, `--ts-border-accent`                                                  |
+| Text     | `--ts-text-primary`, `--ts-text-secondary`, `--ts-text-muted`, `--ts-text-accent`, `--ts-text-danger`              |
+| Borders  | `--ts-border-default`, `--ts-border-strong`, `--ts-border-accent`, `--ts-border-danger`                            |
 | Space    | `--ts-space-0`, `-1` (4px), `-2`, `-3`, `-4`, `-6`, `-8`, `-10`, `-12` (48px)                                      |
 | Radius   | `--ts-radius-none`, `-xs` (2px), `-sm` (4px), `-md` (8px)                                                          |
 | Type     | `--ts-type-display`, `-title`, `-body`, `-meta`, `-caption` (use with `font:`), `--ts-font-sans`, `--ts-font-mono` |
 | Motion   | `--ts-duration-fast`, `-base`, `-slow`, `--ts-ease-out`, `--ts-ease-in-out`                                        |
-| Palette  | `--ts-neutral-100` to `-900`, `--ts-brass-500`, `-700`, `--ts-red-500`                                             |
+| Palette  | `--ts-neutral-100` to `-900`, `--ts-brass-500`, `-700`, `--ts-red-300`, `-500`, `-700`                             |
 
 Prefer the colors with a purpose, such as `--ts-text-primary`. They change with the theme. The
 palette colors don't, so using one picks the same color for both themes.
@@ -246,5 +328,8 @@ app's job:
   above.
 - **Check the contrast** of any colors the app changes: at least 4.5:1 for text, in both themes.
 
-The timeline is one Tab stop. The up and down arrows move between events, Home and End go to the
+- **Give an EventList a name**, such as `aria-label="Events"`, and a SegmentedControl too.
+  TypeScript requires the second.
+
+The timeline and the event list are each one Tab stop. The up and down arrows move between events, Home and End go to the
 first and last, and Enter selects.
