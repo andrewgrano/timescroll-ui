@@ -176,11 +176,11 @@ app can set `dateLabel` on an event.
 The header title is an `h2` and the body title an `h3`, which suits a page with one `h1`. A prop
 can be added later if a page needs other levels.
 
-## Only Timeline runs in the browser
+## Only components with state run in the browser
 
-Next.js runs components on the server unless a file starts with `'use client'`. Only
-Timeline needs it. The package is built as separate files, so Button, Card and functions such as
-`sortEvents` still work on the server.
+Next.js runs components on the server unless a file starts with `'use client'`. Timeline, Dialog,
+EventList, SegmentedControl and the form controls need it. The package is built as separate
+files, so Button, Card, EmptyState and functions such as `sortEvents` still work on the server.
 
 ## Releases are automatic, but a person approves them
 
@@ -192,7 +192,64 @@ npm password or token to store.
 
 Version 1 covers browsing a timeline. These are left for later:
 
-- Creating and editing events, including a date field that handles BC and partial dates
+- Creating and editing events, including a date field that handles BC and partial dates. Added
+  in 0.2
 - A horizontal timeline, planned for 0.2
 - A drawer. On small screens the Card docks below the timeline instead
 - GSAP. CSS covers the motion so far, and every install would pay for the extra weight
+
+## Danger colors
+
+The Studio redesign needs error messages and a Delete button. `red-500` fails contrast as text in
+dark mode (3.6:1 on the panel), so Figma now has:
+
+- `red-300` (#ec6a60) and `red-700` (#a81f1f) in the palette
+- `text-danger` and `border-danger`, both `light-dark(var(--ts-red-700), var(--ts-red-300))`
+- A destructive Button: the secondary button's surfaces with `text-danger` text. Hover and
+  pressed reuse the secondary colors, so no more reds are needed. The red text passes 4.5:1 on
+  every one of them
+
+`red-500` stays for the timeline's needle. In 0.2 these moved into `tokens.json` and Button, and
+`tests/tokens.test.ts` checks danger text on every surface and on the destructive button.
+
+## Links are a class
+
+A `Link` component would only add a class to `<a>`, and apps usually render links with their
+router's own component. `ts-link` works on both. It takes its size from the text around it, so
+there is no size variant. Figma keeps a Link component, because that's how designers place one.
+
+## A Field gives its control an id
+
+`Field` connects the label, helper and error through context, so the control inside needs no
+props for it. The Field sets the control's `id`, so the label points at it. `aria-describedby`
+from the app is kept and added to. The hook that does this, `useFieldControl`, is exported, so a control
+from the app or another library can connect too.
+
+## Select has a wrapper
+
+A native select can't draw an icon, and a background image can't use `currentColor`. So `Select`
+wraps the select in a span with the chevron. `className` and `style` go on the wrapper, to size
+and place it, and everything else, including the ref, goes on the select. That is the one
+exception to passing props to the root.
+
+## DateField reports undefined while the year is incomplete
+
+A `TimelineDate` always has a year, so an empty or half-typed year can't be one. DateField keeps
+what was typed and reports `undefined` until it is a whole number other than 0. The app decides
+whether that is an error. BC and AD are a SegmentedControl, and the day list follows the month,
+with 29 days in February.
+
+## The app closes the dialog
+
+Escape and a click outside call `onOpenChange(false)` instead of closing, so the app can ask
+"Discard changes?" first. Dialog uses the native `<dialog>` with `showModal()`, which keeps the
+focus inside and puts it back on close without extra code. A wide dialog fills screens narrower
+than 480px, because a form needs the room. A message stays a box. The backdrop is 40% in the
+light theme and 70% in the dark one, where 70% in light felt heavy.
+
+## EventList has no public item
+
+EventList takes the events, like Timeline, and draws its own rows. An `EventListItem` export
+would let rows drift from the list's keyboard handling. Long titles wrap instead of being cut off.
+EventList calls `onSelectedIdChange` even for the selected event, because pressing it again
+reopens its dialog.

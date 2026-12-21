@@ -1,0 +1,27 @@
+@layer timescroll {
+  .ts-field {
+    display: grid;
+    gap: var(--ts-space-2);
+    min-width: 0;
+  }
+
+  .ts-field-label {
+    color: var(--ts-text-secondary);
+    font: var(--ts-type-caption);
+    text-transform: uppercase;
+  }
+
+  .ts-field-helper,
+  .ts-field-error {
+    margin: 0;
+    font: var(--ts-type-caption);
+  }
+
+  .ts-field-helper {
+    color: var(--ts-text-muted);
+  }
+
+  .ts-field-error {
+    color: var(--ts-text-danger);
+  }
+}

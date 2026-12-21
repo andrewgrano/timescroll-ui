@@ -1,0 +1,37 @@
+@layer timescroll {
+  .ts-date-field {
+    display: grid;
+    gap: var(--ts-space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* The label, helper and error use Field's classes. A legend ignores the grid gap, so it
+     keeps its own space. */
+  .ts-date-field-label {
+    margin-bottom: var(--ts-space-2);
+    padding: 0;
+  }
+
+  .ts-date-field-row {
+    display: flex;
+    gap: var(--ts-space-2);
+  }
+
+  .ts-date-field-year,
+  .ts-date-field-era {
+    flex: none;
+    width: 72px;
+  }
+
+  /* Month and day give up some width on phones narrower than 390px, so the row stays whole. */
+  .ts-date-field-month {
+    flex: 0 1 104px;
+  }
+
+  .ts-date-field-day {
+    flex: 0 1 80px;
+  }
+}
