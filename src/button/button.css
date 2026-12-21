@@ -41,10 +41,15 @@
     color: light-dark(var(--ts-neutral-200), var(--ts-neutral-900));
   }
 
-  .ts-button[data-variant='secondary'] {
+  .ts-button:is([data-variant='secondary'], [data-variant='destructive']) {
     border: 1px solid var(--ts-border-default);
     background-color: light-dark(var(--ts-neutral-100), var(--ts-neutral-700));
     color: var(--ts-text-primary);
+  }
+
+  /* Destructive reuses the secondary surfaces, so only the text turns red. */
+  .ts-button[data-variant='destructive'] {
+    color: var(--ts-text-danger);
   }
 
   /* Touch screens would leave the hover color on after a tap. */
@@ -53,7 +58,7 @@
       background-color: light-dark(var(--ts-neutral-700), var(--ts-neutral-300));
     }
 
-    .ts-button[data-variant='secondary']:hover:not(:disabled, [aria-disabled='true']) {
+    .ts-button:is([data-variant='secondary'], [data-variant='destructive']):hover:not(:disabled, [aria-disabled='true']) {
       background-color: light-dark(var(--ts-neutral-200), var(--ts-neutral-600));
     }
   }
@@ -62,7 +67,7 @@
     background-color: light-dark(var(--ts-neutral-600), var(--ts-neutral-400));
   }
 
-  .ts-button[data-variant='secondary']:active:not(:disabled, [aria-disabled='true']) {
+  .ts-button:is([data-variant='secondary'], [data-variant='destructive']):active:not(:disabled, [aria-disabled='true']) {
     background-color: light-dark(var(--ts-neutral-300), var(--ts-neutral-800));
   }
 

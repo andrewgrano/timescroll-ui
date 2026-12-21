@@ -31,6 +31,14 @@ describe('Button', () => {
     );
   });
 
+  it('marks a destructive button so its text turns red', () => {
+    render(<Button variant="destructive">Delete</Button>);
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveAttribute(
+      'data-variant',
+      'destructive',
+    );
+  });
+
   it('is square only when it has no text', () => {
     render(
       <>

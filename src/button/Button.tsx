@@ -1,8 +1,11 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 
 type BaseProps = Omit<ComponentPropsWithoutRef<'button'>, 'children'> & {
-  /** Use primary for the main action in a view. Defaults to secondary. */
-  variant?: 'primary' | 'secondary';
+  /**
+   * Use primary for the main action in a view, and destructive for an action that deletes
+   * something. Defaults to secondary.
+   */
+  variant?: 'primary' | 'secondary' | 'destructive';
   /** Icon before the text, or on its own when there is no text. */
   leadingIcon?: ReactNode;
   /** Icon after the text. */

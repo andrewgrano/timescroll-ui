@@ -7,7 +7,7 @@ const meta = {
   component: Button,
   tags: ['autodocs'],
   argTypes: {
-    variant: { control: 'inline-radio', options: ['primary', 'secondary'] },
+    variant: { control: 'inline-radio', options: ['primary', 'secondary', 'destructive'] },
     children: { control: 'text' },
     leadingIcon: { control: false },
     trailingIcon: { control: false },
@@ -25,6 +25,7 @@ export const Variants: Story = {
     <div className="doc-inline">
       <Button variant="primary">Save</Button>
       <Button>Cancel</Button>
+      <Button variant="destructive">Delete</Button>
     </div>
   ),
 };
