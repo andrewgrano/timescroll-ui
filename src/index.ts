@@ -12,6 +12,8 @@ export {
   type CardTitleProps,
 } from './card/Card';
 export { DateField, type DateFieldProps } from './date-field/DateField';
+export { Dialog, type DialogProps } from './dialog/Dialog';
+export { EmptyState, type EmptyStateProps } from './empty-state/EmptyState';
 export { Field, type FieldProps } from './field/Field';
 export * from './icons';
 export { Input, type InputProps } from './input/Input';

@@ -1,0 +1,105 @@
+@layer timescroll {
+  .ts-dialog {
+    box-sizing: border-box;
+    width: min(440px, 100% - 2 * var(--ts-space-4));
+    max-width: none;
+    max-height: min(720px, 100% - 2 * var(--ts-space-4));
+    padding: 0;
+    border: 1px solid var(--ts-border-default);
+    border-radius: var(--ts-radius-xs);
+    background-color: var(--ts-bg-panel);
+    color: var(--ts-text-primary);
+  }
+
+  .ts-dialog[data-size='wide'] {
+    width: min(560px, 100% - 2 * var(--ts-space-4));
+  }
+
+  /* Lighter in the light theme, where a dark backdrop feels heavy. */
+  .ts-dialog::backdrop {
+    background-color: light-dark(
+      color-mix(in srgb, var(--ts-neutral-900) 40%, transparent),
+      color-mix(in srgb, var(--ts-neutral-900) 70%, transparent)
+    );
+  }
+
+  /* Only an open dialog shows, so the display can't go on .ts-dialog itself. */
+  .ts-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ts-dialog-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .ts-dialog-header {
+    flex: none;
+    padding: var(--ts-space-4) var(--ts-space-6) var(--ts-space-4) var(--ts-space-8);
+    border-bottom: 1px solid var(--ts-border-default);
+    background-color: var(--ts-bg-subtle);
+  }
+
+  .ts-dialog-title {
+    margin: 0;
+    font: var(--ts-type-title);
+  }
+
+  .ts-dialog-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--ts-space-6) var(--ts-space-8) var(--ts-space-8);
+    overflow-y: auto;
+    color: var(--ts-text-secondary);
+    font: var(--ts-type-body);
+  }
+
+  .ts-dialog-body > :first-child {
+    margin-top: 0;
+  }
+
+  .ts-dialog-body > :last-child {
+    margin-bottom: 0;
+  }
+
+  .ts-dialog-footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--ts-space-2);
+    justify-content: flex-end;
+    padding: var(--ts-space-4) var(--ts-space-6);
+    border-top: 1px solid var(--ts-border-default);
+    background-color: var(--ts-bg-subtle);
+  }
+
+  .ts-dialog-footer > [data-variant='destructive']:first-child {
+    margin-right: auto;
+  }
+
+  /* A form fills a small screen. A message stays a box. */
+  @media (width <= 480px) {
+    .ts-dialog[data-size='wide'] {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .ts-dialog-header {
+      padding-inline: var(--ts-space-4);
+    }
+
+    .ts-dialog-body {
+      padding: var(--ts-space-6) var(--ts-space-4);
+    }
+
+    .ts-dialog-footer {
+      padding-inline: var(--ts-space-4);
+    }
+  }
+}

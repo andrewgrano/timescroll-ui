@@ -1,0 +1,27 @@
+@layer timescroll {
+  .ts-empty-state {
+    display: grid;
+    gap: var(--ts-space-4);
+    justify-items: start;
+  }
+
+  .ts-empty-state-text {
+    display: grid;
+    gap: var(--ts-space-2);
+  }
+
+  .ts-empty-state-title {
+    margin: 0;
+    color: var(--ts-text-primary);
+    font: var(--ts-type-title);
+  }
+
+  .ts-empty-state-message {
+    color: var(--ts-text-secondary);
+    font: var(--ts-type-body);
+  }
+
+  .ts-empty-state-message > * {
+    margin: 0;
+  }
+}
