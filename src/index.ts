@@ -11,6 +11,7 @@ export {
   type CardProps,
   type CardTitleProps,
 } from './card/Card';
+export { DateField, type DateFieldProps } from './date-field/DateField';
 export { Field, type FieldProps } from './field/Field';
 export * from './icons';
 export { Input, type InputProps } from './input/Input';

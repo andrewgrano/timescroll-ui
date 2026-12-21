@@ -61,7 +61,8 @@ export const yearToNumber = (year: number) => (year < 0 ? year + 1 : year);
 export const shortMonthName = (month: number) =>
   MONTHS[month - 1]?.name.slice(0, 3) ?? '';
 
-const getDays = (month: number) => MONTHS[month - 1]?.days ?? 0;
+/** How many days a month can have. February has 29, because old calendars differ. */
+export const daysInMonth = (month: number) => MONTHS[month - 1]?.days ?? 0;
 
 const getDaysBefore = (month: number) =>
   MONTHS.slice(0, month - 1).reduce((sum, { days }) => sum + days, 0);
@@ -84,7 +85,9 @@ export const endToNumber = (date: TimelineDate) => {
   checkDate(date);
   const { year, month, day } = date;
   const days =
-    month === undefined ? DAYS_IN_YEAR : getDaysBefore(month) + (day ?? getDays(month));
+    month === undefined
+      ? DAYS_IN_YEAR
+      : getDaysBefore(month) + (day ?? daysInMonth(month));
   return yearToNumber(year) + days / DAYS_IN_YEAR;
 };
 
