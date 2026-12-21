@@ -14,6 +14,11 @@ export {
 export * from './icons';
 export { Pagination, type PaginationProps } from './pagination/Pagination';
 export {
+  SegmentedControl,
+  type SegmentedControlOption,
+  type SegmentedControlProps,
+} from './segmented-control/SegmentedControl';
+export {
   formatDate,
   sortEvents,
   type TimelineDate,

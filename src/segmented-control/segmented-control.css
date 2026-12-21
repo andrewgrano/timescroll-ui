@@ -1,0 +1,67 @@
+@layer timescroll {
+  .ts-segmented-control {
+    box-sizing: border-box;
+    display: inline-flex;
+    min-height: 40px;
+    border: 1px solid var(--ts-border-default);
+    border-radius: var(--ts-radius-xs);
+    background-color: var(--ts-bg-stage);
+  }
+
+  .ts-segmented-control-option {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--ts-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--ts-radius-xs);
+    color: var(--ts-text-muted);
+    font: var(--ts-type-meta);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--ts-duration-fast) var(--ts-ease-out);
+  }
+
+  /* The radio button covers the option, so a click anywhere picks it. */
+  .ts-segmented-control-input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  @media (hover: hover) {
+    .ts-segmented-control:not([data-disabled]) .ts-segmented-control-option:hover {
+      color: var(--ts-text-primary);
+    }
+  }
+
+  .ts-segmented-control-option[data-selected] {
+    border-color: var(--ts-border-accent);
+    background-color: var(--ts-bg-subtle);
+    color: var(--ts-text-primary);
+  }
+
+  .ts-segmented-control-option:has(:focus-visible) {
+    outline: 2px solid var(--ts-border-strong);
+    outline-offset: 2px;
+  }
+
+  .ts-segmented-control[data-disabled] {
+    opacity: 0.5;
+  }
+
+  .ts-segmented-control[data-disabled] .ts-segmented-control-option {
+    cursor: not-allowed;
+  }
+
+  /* Windows high contrast removes the selected background, so mark it another way. */
+  @media (forced-colors: active) {
+    .ts-segmented-control-option[data-selected] {
+      border-color: Highlight;
+    }
+  }
+}
