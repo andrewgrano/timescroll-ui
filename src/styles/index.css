@@ -4,6 +4,8 @@
 @import url('../button/button.css');
 @import url('../link/link.css');
 @import url('../segmented-control/segmented-control.css');
+@import url('../field/field.css');
+@import url('../input/input.css');
 @import url('../pagination/pagination.css');
 @import url('../card/card.css');
 @import url('../timeline/timeline.css');

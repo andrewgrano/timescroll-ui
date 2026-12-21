@@ -11,7 +11,11 @@ export {
   type CardProps,
   type CardTitleProps,
 } from './card/Card';
+export { Field, type FieldProps } from './field/Field';
 export * from './icons';
+export { Input, type InputProps } from './input/Input';
+export { Select, type SelectProps } from './input/Select';
+export { Textarea, type TextareaProps } from './input/Textarea';
 export { Pagination, type PaginationProps } from './pagination/Pagination';
 export {
   SegmentedControl,
