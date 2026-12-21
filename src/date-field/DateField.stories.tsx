@@ -29,7 +29,15 @@ export const Playground: Story = {
     return (
       <div className="doc-stack">
         <DateField {...args} value={value} onValueChange={setValue} />
-        <p className="doc-intro">{value ? formatDate(value) : 'No date yet'}</p>
+        <p
+          style={{
+            margin: 0,
+            color: 'var(--ts-text-secondary)',
+            font: 'var(--ts-type-meta)',
+          }}
+        >
+          {value ? formatDate(value) : 'No date yet'}
+        </p>
       </div>
     );
   },
