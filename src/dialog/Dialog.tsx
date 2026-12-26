@@ -50,12 +50,23 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(
   ) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
     useImperativeHandle(ref, () => dialogRef.current as HTMLDialogElement);
+    const bodyRef = useRef<HTMLDivElement>(null);
     const titleId = useId();
 
     useEffect(() => {
       const dialog = dialogRef.current;
       if (!dialog) return;
-      if (open && !dialog.open) dialog.showModal();
+      if (open && !dialog.open) {
+        dialog.showModal();
+        // Browsers focus the body when it scrolls, so move on to the form's first field.
+        if (document.activeElement === bodyRef.current) {
+          bodyRef.current
+            ?.querySelector<HTMLElement>(
+              ':is(input:not([type="hidden"]), select, textarea):not(:disabled)',
+            )
+            ?.focus();
+        }
+      }
       if (!open && dialog.open) dialog.close();
     }, [open]);
 
@@ -85,7 +96,9 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(
               {title}
             </h2>
           </header>
-          <div className="ts-dialog-body">{children}</div>
+          <div ref={bodyRef} className="ts-dialog-body">
+            {children}
+          </div>
           {footer && <footer className="ts-dialog-footer">{footer}</footer>}
         </div>
       </dialog>

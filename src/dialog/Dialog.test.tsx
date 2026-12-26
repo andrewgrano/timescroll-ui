@@ -64,6 +64,34 @@ describe('Dialog', () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 
+  it('focuses the first field when the browser focuses the scrolling body', () => {
+    // jsdom has no layout, so stand in for a browser that focuses a body that scrolls.
+    const showModal = vi
+      .spyOn(HTMLDialogElement.prototype, 'showModal')
+      .mockImplementation(function showModal(this: HTMLDialogElement) {
+        this.setAttribute('open', '');
+        const body = this.querySelector<HTMLElement>('.ts-dialog-body');
+        body?.setAttribute('tabindex', '0');
+        body?.focus();
+      });
+    const { rerender } = render(
+      <Dialog open onOpenChange={() => {}} title="Edit event">
+        <input type="hidden" />
+        <input aria-label="Id" disabled />
+        <input aria-label="Title" />
+      </Dialog>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveFocus();
+
+    rerender(
+      <Dialog key="message" open onOpenChange={() => {}} title="Terms">
+        A long message.
+      </Dialog>,
+    );
+    expect(screen.getByText('A long message.')).toHaveFocus();
+    showModal.mockRestore();
+  });
+
   it('passes native props, class names and the ref to the dialog', () => {
     const ref = createRef<HTMLDialogElement>();
     render(
