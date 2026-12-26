@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { Input } from '../input/Input';
 import { Select } from '../input/Select';
 import { Textarea } from '../input/Textarea';
+import { SegmentedControl } from '../segmented-control/SegmentedControl';
 import { Field } from './Field';
 
 /**
@@ -58,6 +60,26 @@ export const Controls: Story = {
       </Field>
     </div>
   ),
+};
+
+/** A SegmentedControl takes its name from the Field, so it needs no `aria-label`. */
+export const WithSegmentedControl: Story = {
+  render: function Render() {
+    const [theme, setTheme] = useState('system');
+    return (
+      <Field label="Default theme" helper="What viewers see first.">
+        <SegmentedControl
+          options={[
+            { value: 'system', label: 'System' },
+            { value: 'light', label: 'Light' },
+            { value: 'dark', label: 'Dark' },
+          ]}
+          value={theme}
+          onValueChange={setTheme}
+        />
+      </Field>
+    );
+  },
 };
 
 export const HelperAndError: Story = {

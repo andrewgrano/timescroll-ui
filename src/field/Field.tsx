@@ -4,13 +4,17 @@ import {
   createContext,
   forwardRef,
   useContext,
+  useEffect,
   useId,
+  useState,
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react';
 
 type FieldContextValue = {
   id: string;
+  labelId: string;
+  setIsGroup: (isGroup: boolean) => void;
   describedBy: string | undefined;
   invalid: boolean;
 };
@@ -50,6 +54,37 @@ export const useFieldControl = <P extends ControlProps>(props: P): P => {
   };
 };
 
+type GroupProps = {
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: ComponentPropsWithoutRef<'div'>['aria-invalid'];
+};
+
+/**
+ * Like `useFieldControl`, for a group such as SegmentedControl. A `<label>` can only point at
+ * one control, so the group points at the label instead.
+ */
+export const useFieldGroup = <P extends GroupProps>(props: P): P => {
+  const field = useContext(FieldContext);
+  const setIsGroup = field?.setIsGroup;
+  useEffect(() => {
+    setIsGroup?.(true);
+    return () => setIsGroup?.(false);
+  }, [setIsGroup]);
+  if (!field) return props;
+  const isNamed = props['aria-label'] || props['aria-labelledby'];
+  const describedBy = [props['aria-describedby'], field.describedBy]
+    .filter(Boolean)
+    .join(' ');
+  return {
+    ...props,
+    'aria-labelledby': isNamed ? props['aria-labelledby'] : field.labelId,
+    'aria-describedby': describedBy || undefined,
+    'aria-invalid': props['aria-invalid'] ?? (field.invalid || undefined),
+  };
+};
+
 export type FieldProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /** Names the control. It shows in capitals. */
   label: ReactNode;
@@ -57,7 +92,7 @@ export type FieldProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   helper?: ReactNode;
   /** What is wrong with the value. It marks the control as invalid. */
   error?: ReactNode;
-  /** One Input, Textarea or Select. The Field gives it its id. */
+  /** One Input, Textarea, Select or SegmentedControl. */
   children: ReactNode;
 };
 
@@ -65,6 +100,8 @@ export type FieldProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
 export const Field = forwardRef<HTMLDivElement, FieldProps>(
   ({ label, helper, error, children, className, ...props }, ref) => {
     const id = useId();
+    const labelId = `${id}-label`;
+    const [isGroup, setIsGroup] = useState(false);
     const helperId = helper ? `${id}-helper` : undefined;
     const errorId = error ? `${id}-error` : undefined;
     const describedBy = [helperId, errorId].filter(Boolean).join(' ') || undefined;
@@ -74,10 +111,12 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(
         {...props}
         className={['ts-field', className].filter(Boolean).join(' ')}
       >
-        <label className="ts-field-label" htmlFor={id}>
+        <label id={labelId} className="ts-field-label" htmlFor={isGroup ? undefined : id}>
           {label}
         </label>
-        <FieldContext.Provider value={{ id, describedBy, invalid: Boolean(error) }}>
+        <FieldContext.Provider
+          value={{ id, labelId, setIsGroup, describedBy, invalid: Boolean(error) }}
+        >
           {children}
         </FieldContext.Provider>
         {helper && (

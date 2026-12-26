@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Input } from '../input/Input';
 import { Select } from '../input/Select';
 import { Textarea } from '../input/Textarea';
+import { SegmentedControl } from '../segmented-control/SegmentedControl';
 import { Field, useFieldControl } from './Field';
 
 describe('Field', () => {
@@ -53,6 +54,34 @@ describe('Field', () => {
     );
     expect(screen.getByRole('textbox', { name: 'Details' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Month' })).toBeInTheDocument();
+  });
+
+  it('names and describes a SegmentedControl', () => {
+    const props = {
+      options: [
+        { value: 'light', label: 'Light' },
+        { value: 'dark', label: 'Dark' },
+      ],
+      value: 'light',
+      onValueChange: () => {},
+    };
+    const { rerender } = render(
+      <Field label="Theme" helper="What viewers see first." error="Pick one.">
+        <SegmentedControl {...props} />
+      </Field>,
+    );
+    const group = screen.getByRole('radiogroup', { name: 'Theme' });
+    expect(group).toHaveAccessibleDescription('What viewers see first. Pick one.');
+    expect(group).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('Theme')).not.toHaveAttribute('for');
+    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+
+    rerender(
+      <Field label="Theme">
+        <SegmentedControl {...props} aria-label="Default theme" />
+      </Field>,
+    );
+    expect(screen.getByRole('radiogroup', { name: 'Default theme' })).toBeInTheDocument();
   });
 
   it('connects a control of your own through useFieldControl', () => {
