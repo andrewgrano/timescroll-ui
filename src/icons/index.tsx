@@ -22,6 +22,11 @@ export const CloseIcon = /* @__PURE__ */ createIcon(
   <path d="m4 4 8 8M12 4l-8 8" />,
 );
 
+export const EditIcon = /* @__PURE__ */ createIcon(
+  'EditIcon',
+  <path d="M10.5 3 13 5.5 5.5 13H3v-2.5zM8.75 4.75l2.5 2.5" />,
+);
+
 export const ExternalLinkIcon = /* @__PURE__ */ createIcon(
   'ExternalLinkIcon',
   <path d="M6.667 3.333H4a.667.667 0 0 0-.667.667v8c0 .368.299.667.667.667h8a.667.667 0 0 0 .667-.667V9.333M9.333 3.333h3.334v3.334M12.667 3.333 7.333 8.667" />,
@@ -47,9 +52,21 @@ export const PlusIcon = /* @__PURE__ */ createIcon(
   <path d="M8 3.333v9.334M3.333 8h9.334" />,
 );
 
+/** Events spaced by time. */
+export const ScaledLayoutIcon = /* @__PURE__ */ createIcon(
+  'ScaledLayoutIcon',
+  <path d="M3 2.5v11M6 3h7M6 5.75h7M6 13h7" />,
+);
+
 export const ShareIcon = /* @__PURE__ */ createIcon(
   'ShareIcon',
   <path d="M2.667 8v4.667c0 .368.298.666.666.666h9.334a.667.667 0 0 0 .666-.666V8M8 2v8M5.333 4.667 8 2l2.667 2.667" />,
+);
+
+/** Events spaced evenly. */
+export const StackedLayoutIcon = /* @__PURE__ */ createIcon(
+  'StackedLayoutIcon',
+  <path d="M3 2.5v11M6 3h7M6 8h7M6 13h7" />,
 );
 
 export const SunIcon = /* @__PURE__ */ createIcon(
