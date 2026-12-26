@@ -1,0 +1,83 @@
+@layer timescroll {
+  .ts-checkbox {
+    display: grid;
+    grid-template-columns: 16px auto;
+    column-gap: var(--ts-space-2);
+    justify-content: start;
+    color: var(--ts-text-primary);
+    font: var(--ts-type-body);
+    cursor: pointer;
+  }
+
+  /* The box and the check share a cell, centered on the first line of the label. */
+  .ts-checkbox-control,
+  .ts-checkbox-check {
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    margin: calc((1lh - 16px) / 2) 0 0;
+  }
+
+  /* The border is stronger than an input's, because nothing else shows the control. */
+  .ts-checkbox-control {
+    border: 1px solid var(--ts-text-muted);
+    border-radius: var(--ts-radius-xs);
+    background-color: var(--ts-bg-stage);
+    font: inherit;
+    appearance: none;
+    cursor: inherit;
+    transition:
+      background-color var(--ts-duration-fast) var(--ts-ease-out),
+      border-color var(--ts-duration-fast) var(--ts-ease-out);
+  }
+
+  .ts-checkbox-check {
+    fill: none;
+    stroke: var(--ts-bg-stage);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .ts-checkbox-control:checked {
+    border-color: var(--ts-text-primary);
+    background-color: var(--ts-text-primary);
+  }
+
+  .ts-checkbox-control:checked + .ts-checkbox-check {
+    visibility: visible;
+  }
+
+  @media (hover: hover) {
+    .ts-checkbox:hover .ts-checkbox-control:not(:disabled) {
+      border-color: var(--ts-text-primary);
+    }
+  }
+
+  .ts-checkbox .ts-checkbox-control[aria-invalid='true']:not(:disabled) {
+    border-color: var(--ts-border-danger);
+  }
+
+  /* The same ring as the inputs. */
+  .ts-checkbox-control:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow:
+      0 0 0 2px var(--ts-bg-stage),
+      0 0 0 4px var(--ts-border-strong);
+  }
+
+  .ts-checkbox:has(:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Windows high contrast removes the checked background, so draw the check in its text color. */
+  @media (forced-colors: active) {
+    .ts-checkbox-check {
+      stroke: CanvasText;
+    }
+  }
+}

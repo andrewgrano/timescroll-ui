@@ -1,0 +1,31 @@
+@layer timescroll {
+  /* The colors are the page's, swapped, so it stands out over a Card. */
+  .ts-tooltip {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 240px;
+    margin: 0;
+    padding: var(--ts-space-1) var(--ts-space-2);
+    border: 0;
+    border-radius: var(--ts-radius-xs);
+    background-color: var(--ts-text-primary);
+    color: var(--ts-bg-stage);
+    font: var(--ts-type-caption);
+    animation: ts-tooltip-show var(--ts-duration-fast) var(--ts-ease-out);
+  }
+
+  @keyframes ts-tooltip-show {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Windows high contrast removes backgrounds, so the tooltip needs an edge. */
+  @media (forced-colors: active) {
+    .ts-tooltip {
+      outline: 1px solid;
+    }
+  }
+}
