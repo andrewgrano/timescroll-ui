@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CaretRightIcon, CloseIcon, MenuIcon, PlusIcon, ShareIcon } from '../icons';
+import {
+  CaretRightIcon,
+  CloseIcon,
+  ExternalLinkIcon,
+  MenuIcon,
+  PlusIcon,
+  ShareIcon,
+} from '../icons';
 import { Button } from './Button';
 
 const meta = {
@@ -14,6 +21,7 @@ const meta = {
     children: { control: 'text' },
     leadingIcon: { control: false },
     trailingIcon: { control: false },
+    render: { control: false },
   },
   args: { children: 'Share', variant: 'secondary' },
 } satisfies Meta<typeof Button>;
@@ -52,6 +60,26 @@ export const IconOnly: Story = {
       <Button aria-label="Open menu" leadingIcon={<MenuIcon />} />
       <Button aria-label="Close" leadingIcon={<CloseIcon />} />
       <Button variant="primary" aria-label="New event" leadingIcon={<PlusIcon />} />
+    </div>
+  ),
+};
+
+/**
+ * When it goes to another page, use `render` with a link: a plain `<a>` or your router's own.
+ * People can then open it in a new tab. When it does something on the page, leave `render` out.
+ */
+export const AsLink: Story = {
+  render: () => (
+    <div className="doc-inline">
+      <Button variant="primary" render={<a href="#signup" />}>
+        Create account
+      </Button>
+      <Button render={<a href="#signin" />}>Sign in</Button>
+      <Button
+        aria-label="View timeline"
+        leadingIcon={<ExternalLinkIcon />}
+        render={<a href="#view" />}
+      />
     </div>
   ),
 };

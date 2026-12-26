@@ -1,6 +1,16 @@
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import {
+  cloneElement,
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
-type BaseProps = Omit<ComponentPropsWithoutRef<'button'>, 'children'> & {
+type BaseProps = Omit<
+  ComponentPropsWithoutRef<'button'>,
+  'children' | 'disabled' | 'type'
+> & {
   /**
    * Use primary for the main action in a view, and destructive for an action that deletes
    * something. Defaults to secondary.
@@ -18,7 +28,23 @@ type NameProps =
   | { children?: undefined; 'aria-label': string }
   | { children?: undefined; 'aria-labelledby': string };
 
-export type ButtonProps = BaseProps & NameProps;
+/** A link can't be disabled and has no button type. */
+type ElementProps =
+  | (Pick<ComponentPropsWithoutRef<'button'>, 'disabled' | 'type'> & {
+      render?: undefined;
+    })
+  | {
+      /**
+       * A link to use in place of the button, for going to another page:
+       * `render={<Link to="/signup" />}` or `render={<a href="/signup" />}`. It gets the
+       * button's styles, icons and text. Put its `ref` on the link itself.
+       */
+      render: ReactElement<{ className?: string; style?: CSSProperties }>;
+      disabled?: undefined;
+      type?: undefined;
+    };
+
+export type ButtonProps = BaseProps & NameProps & ElementProps;
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
@@ -29,22 +55,35 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       className,
       children,
       type = 'button',
+      render,
+      style,
       ...props
     },
     ref,
-  ) => (
-    <button
-      ref={ref}
-      type={type}
-      {...props}
-      className={['ts-button', className].filter(Boolean).join(' ')}
-      data-variant={variant}
-      data-icon-only={children === undefined ? '' : undefined}
-    >
-      {leadingIcon}
-      {children}
-      {trailingIcon}
-    </button>
-  ),
+  ) => {
+    const shared = {
+      ...props,
+      className: ['ts-button', render?.props.className, className]
+        .filter(Boolean)
+        .join(' '),
+      style: render?.props.style ? { ...render.props.style, ...style } : style,
+      'data-variant': variant,
+      'data-icon-only': children === undefined ? '' : undefined,
+    };
+
+    if (render) {
+      // Passing an empty ref would remove the one on the link.
+      const linkProps = ref ? { ...shared, ref } : shared;
+      return cloneElement(render, linkProps, leadingIcon, children, trailingIcon);
+    }
+
+    return (
+      <button ref={ref} type={type} {...shared}>
+        {leadingIcon}
+        {children}
+        {trailingIcon}
+      </button>
+    );
+  },
 );
 Button.displayName = 'Button';
