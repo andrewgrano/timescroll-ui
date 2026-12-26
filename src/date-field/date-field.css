@@ -26,9 +26,10 @@
     width: 72px;
   }
 
-  /* Month and day give up some width on phones narrower than 390px, so the row stays whole. */
+  /* Month fills the row. On phones narrower than 390px, it and day give up some width, so the
+     row stays whole. */
   .ts-date-field-month {
-    flex: 0 1 104px;
+    flex: 1 1 104px;
   }
 
   .ts-date-field-day {
