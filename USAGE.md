@@ -26,28 +26,30 @@ import '@timescroll/ui/styles.css';
 
 ## What's in the package
 
-| Export                                                                                                                                                        | What it is                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `Timeline`                                                                                                                                                    | A vertical timeline of events. The main component.           |
-| `EventList`                                                                                                                                                   | The same events as a plain list, for scanning and editing.   |
-| `Card`, `CardHeader`, `CardBody`, `CardTitle`, `CardFooter`                                                                                                   | A panel for the details of an event.                         |
-| `Dialog`                                                                                                                                                      | A modal dialog for a message or a form.                      |
-| `Field`, `Input`, `Textarea`, `Select`, `useFieldControl`                                                                                                     | A label, helper and error around a text box or a select.     |
-| `DateField`                                                                                                                                                   | A year, BC or AD, and an optional month and day.             |
-| `SegmentedControl`                                                                                                                                            | One choice from a few short options, side by side.           |
-| `EmptyState`                                                                                                                                                  | Takes the place of a list with nothing in it yet.            |
-| `Pagination`                                                                                                                                                  | Previous and Next buttons with "3 / 12" between them.        |
-| `Button`                                                                                                                                                      | Primary, secondary or destructive, with text, icons or both. |
-| `CaretLeftIcon`, `CaretRightIcon`, `ChevronDownIcon`, `CloseIcon`, `ExternalLinkIcon`, `HomeIcon`, `MenuIcon`, `MoonIcon`, `PlusIcon`, `ShareIcon`, `SunIcon` | 16px icons in `currentColor`.                                |
-| `sortEvents`, `formatDate`                                                                                                                                    | Put events in timeline order, and write a date as text.      |
-| `getSuggestedZoom`, `getMaxZoom`                                                                                                                              | Pick a starting zoom, and find the most a timeline can zoom. |
+| Export                                                                                                                                                                                                             | What it is                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `Timeline`                                                                                                                                                                                                         | A vertical timeline of events. The main component.           |
+| `EventList`                                                                                                                                                                                                        | The same events as a plain list, for scanning and editing.   |
+| `Card`, `CardHeader`, `CardBody`, `CardTitle`, `CardFooter`                                                                                                                                                        | A panel for the details of an event.                         |
+| `Dialog`                                                                                                                                                                                                           | A modal dialog for a message or a form.                      |
+| `Field`, `Input`, `Textarea`, `Select`, `useFieldControl`                                                                                                                                                          | A label, helper and error around a text box or a select.     |
+| `DateField`                                                                                                                                                                                                        | A year, BC or AD, and an optional month and day.             |
+| `SegmentedControl`                                                                                                                                                                                                 | One choice from a few short options, side by side.           |
+| `Checkbox`                                                                                                                                                                                                         | A yes or no choice with its label.                           |
+| `Tooltip`                                                                                                                                                                                                          | The name of an icon-only button, on hover and focus.         |
+| `EmptyState`                                                                                                                                                                                                       | Takes the place of a list with nothing in it yet.            |
+| `Pagination`                                                                                                                                                                                                       | Previous and Next buttons with "3 / 12" between them.        |
+| `Button`                                                                                                                                                                                                           | Primary, secondary or destructive, with text, icons or both. |
+| `CaretLeftIcon`, `CaretRightIcon`, `ChevronDownIcon`, `CloseIcon`, `EditIcon`, `ExternalLinkIcon`, `HomeIcon`, `MenuIcon`, `MoonIcon`, `PlusIcon`, `ScaledLayoutIcon`, `ShareIcon`, `StackedLayoutIcon`, `SunIcon` | 16px icons in `currentColor`.                                |
+| `sortEvents`, `formatDate`                                                                                                                                                                                         | Put events in timeline order, and write a date as text.      |
+| `getSuggestedZoom`, `getMaxZoom`                                                                                                                                                                                   | Pick a starting zoom, and find the most a timeline can zoom. |
 
 Links are a class, not a component, so they work with any router: `className="ts-link"`.
 
 Every prop is documented in the type definitions, so an editor shows the details on hover.
 
 Every component passes native HTML props, `className`, `style` and `ref` through to its root
-element.
+element. `Tooltip` has no element of its own, so those go on the button inside it.
 
 ## Dates
 
@@ -181,8 +183,17 @@ them with the control, and it marks the control invalid when there is an error:
 </Field>
 ```
 
-`Input`, `Textarea` and `Select` are the native elements with TimeScroll styles, so they take the
-usual props. `Select`'s `className` and `style` go on a wrapper that holds its chevron.
+`Input`, `Textarea`, `Select` and `Checkbox` are the native elements with TimeScroll styles, so
+they take the usual props. `Select`'s `className` and `style` go on a wrapper that holds its
+chevron, and `Checkbox`'s go on its label.
+
+A `Checkbox` has its own label, so it only needs a Field for helper or error text:
+
+```tsx
+<Checkbox checked={optIn} onChange={(event) => setOptIn(event.target.checked)}>
+  Email me about new features
+</Checkbox>
+```
 
 A control of your own connects to its Field with `useFieldControl`. Spread its result on the
 element that takes focus:
@@ -269,6 +280,19 @@ with any router's link:
 The page gets a real link, so people can open it in a new tab. It can't be `disabled`. When the
 button does something on the page, leave `render` out.
 
+## Tooltips
+
+Wrap an icon-only button in a `Tooltip` to show its `aria-label` on hover and keyboard focus:
+
+```tsx
+<Tooltip side="left">
+  <Button aria-label="Share" leadingIcon={<ShareIcon />} />
+</Tooltip>
+```
+
+It switches sides when there is no room. It doesn't show on touch screens, so don't use it for
+anything people need to know.
+
 ## Themes
 
 Colors follow the system's light or dark setting. To choose one, set `data-theme` on any
@@ -353,7 +377,6 @@ app's job:
 - **Return the focus** to the timeline when a card closes, with `focusEvent`, as in the example
   above.
 - **Check the contrast** of any colors the app changes: at least 4.5:1 for text, in both themes.
-
 - **Give an EventList a name**, such as `aria-label="Events"`. A SegmentedControl outside a Field
   needs one too, and warns in development when it's missing.
 

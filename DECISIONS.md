@@ -240,8 +240,28 @@ name is a warning in development, not a type error.
 
 A native select can't draw an icon, and a background image can't use `currentColor`. So `Select`
 wraps the select in a span with the chevron. `className` and `style` go on the wrapper, to size
-and place it, and everything else, including the ref, goes on the select. That is the one
-exception to passing props to the root.
+and place it, and everything else, including the ref, goes on the select. Checkbox does the same
+with the label around its box. Those are the exceptions to passing props to the root.
+
+## Checkbox is a native input
+
+It takes `checked` and `onChange`, like Input and Select, not `onCheckedChange`. It also works
+without state in a plain form. Its label is part of it, because a box alone has no name.
+
+## A tooltip shows the button's name
+
+Tooltip has no `label` prop. It shows the button's `aria-label`, so the two can't disagree, and
+screen readers skip it because they already read the name. It is only for names. Touch screens
+never show it, so a hint people need belongs on the page.
+
+It is a native popover, which sits above dialogs and can't be cut off by a scrolling parent. The
+position is a small function instead of a library, because it only has to handle a short label
+next to a button. The colors are the page's, swapped, since a Card is the color a panel would be.
+
+## The layout button shows the current layout
+
+`ScaledLayoutIcon` and `StackedLayoutIcon` show how events are spaced now, and the button's name
+says what pressing it does. The theme button works the same way.
 
 ## DateField reports undefined while the year is incomplete
 
