@@ -193,7 +193,8 @@ const ImagePicker = (props: ComponentPropsWithoutRef<'input'>) => (
 );
 ```
 
-Don't put a `DateField` or `SegmentedControl` in a Field. They are groups with their own name.
+A `SegmentedControl` takes its name from the Field too. Outside a Field, give it an `aria-label`.
+Don't put a `DateField` in a Field. It has its own `label`, `helper` and `error`.
 
 `DateField` edits a `TimelineDate`. It reports `undefined` while the year is empty or not a
 number, so check for that before saving:
@@ -253,6 +254,20 @@ When the list is empty, show an `EmptyState` in its place:
   Add the first event to start your timeline.
 </EmptyState>
 ```
+
+## Buttons that are links
+
+When a button goes to another page, give it a link with `render`. It works with a plain `<a>` and
+with any router's link:
+
+```tsx
+<Button variant="primary" render={<Link to="/signup" />}>
+  Create account
+</Button>
+```
+
+The page gets a real link, so people can open it in a new tab. It can't be `disabled`. When the
+button does something on the page, leave `render` out.
 
 ## Themes
 
@@ -339,8 +354,8 @@ app's job:
   above.
 - **Check the contrast** of any colors the app changes: at least 4.5:1 for text, in both themes.
 
-- **Give an EventList a name**, such as `aria-label="Events"`, and a SegmentedControl too.
-  TypeScript requires the second.
+- **Give an EventList a name**, such as `aria-label="Events"`. A SegmentedControl outside a Field
+  needs one too, and warns in development when it's missing.
 
 The timeline and the event list are each one Tab stop. The up and down arrows move between events, Home and End go to the
 first and last, and Enter selects.

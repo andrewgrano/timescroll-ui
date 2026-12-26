@@ -62,6 +62,13 @@ are no separate icon colors to keep in step.
 There is no `iconOnly` prop. Leaving out the text makes the button square, and TypeScript
 then requires an `aria-label`. One fact is stated once, so the two can't disagree.
 
+## A button can render a link
+
+Some buttons go to another page, so they should be real links. `render` takes the link and
+Button gives it the styles, icons and text. Unlike `ts-link`, a class isn't enough here, because
+Button also sets the variant, makes icon-only buttons square and requires them to have a name.
+An `href` prop would skip the app's router, and an `as` prop makes the types hard to read.
+
 ## Pagination disables its buttons at the ends
 
 Previous is disabled on the first page and Next on the last. They aren't hidden, so nothing
@@ -225,6 +232,10 @@ props for it. The Field sets the control's `id`, so the label points at it. `ari
 from the app is kept and added to. The hook that does this, `useFieldControl`, is exported, so a control
 from the app or another library can connect too.
 
+A SegmentedControl is a group, and a `<label>` can't point at one. It points at the Field's label
+with `aria-labelledby` instead. TypeScript can't see whether it is inside a Field, so a missing
+name is a warning in development, not a type error.
+
 ## Select has a wrapper
 
 A native select can't draw an icon, and a background image can't use `currentColor`. So `Select`
@@ -246,6 +257,10 @@ Escape and a click outside call `onOpenChange(false)` instead of closing, so the
 focus inside and puts it back on close without extra code. A wide dialog fills screens narrower
 than 480px, because a form needs the room. A message stays a box. The backdrop is 40% in the
 light theme and 70% in the dark one, where 70% in light felt heavy.
+
+Browsers focus the dialog's body when it scrolls. Dialog then moves the focus to the first field,
+so a form starts in the same place at any height. A long message keeps the focus on the body, so
+the arrow keys scroll it.
 
 ## EventList has no public item
 
