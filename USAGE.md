@@ -172,6 +172,16 @@ const timeline = useRef<TimelineActions>(null);
 
 Put the card right after the timeline in the page, so screen reader users reach it next.
 
+On a small screen, the card can sit over the bottom of the timeline instead. Set the timeline's
+`scroll-padding-bottom` to the height of the card while it's open. The selected event then scrolls
+to where it can be seen:
+
+```css
+.my-timeline[data-card-open] {
+  scroll-padding-bottom: 55%;
+}
+```
+
 `CardHeader` is an `h2` and `CardTitle` is an `h3`.
 
 ## Forms
