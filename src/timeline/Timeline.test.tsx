@@ -235,6 +235,36 @@ describe('Timeline', () => {
     expect(ref).toHaveBeenCalledOnce();
   });
 
+  it('shows the current year over the ruler while scrolling', () => {
+    // The marker's middle is 48px from the top of the screen, and the track moves up under it.
+    let scrolled = 0;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function getRect(this: HTMLElement) {
+        return this.classList.contains('ts-timeline-marker')
+          ? new DOMRect(0, 36, 80, 24)
+          : new DOMRect(0, -scrolled, 800, 3000);
+      },
+    );
+    const { container } = render(<Example zoom={10} />);
+    const marker = container.querySelector('.ts-timeline-marker');
+    expect(marker).toHaveAttribute('aria-hidden', 'true');
+    expect(marker).toHaveTextContent('1800');
+
+    // The ruler goes from 1800 to 1900 in 3000px, with 21px left over at each end.
+    scrolled = 21 + 2958 / 2 - 48 + 1;
+    act(() => {
+      screen.getByRole('group').dispatchEvent(new Event('scroll'));
+    });
+    expect(marker).toHaveTextContent('1850');
+  });
+
+  it('has no year marker when everything fits, or without a ruler', () => {
+    const { container, rerender } = render(<Example zoom={1} />);
+    expect(container.querySelector('.ts-timeline-marker')).not.toBeInTheDocument();
+    rerender(<Example zoom={10} layout="stacked" />);
+    expect(container.querySelector('.ts-timeline-marker')).not.toBeInTheDocument();
+  });
+
   it('renders on a server', () => {
     const html = renderToString(
       <Timeline events={events} onSelectedIdChange={() => {}} />,

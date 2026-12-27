@@ -98,6 +98,8 @@ const [selectedId, setSelectedId] = useState<string | null>(null);
   that are ignored.
 - **Months and days:** once there's room, the ruler labels months, and events show their month
   and day.
+- **Current year:** when the timeline is long enough to scroll, a marker over the ruler shows the
+  year at that point. There is nothing to turn on.
 - **`showConnector`:** draws a line from the selected event to the right edge, to meet a card
   placed beside the timeline. It's hidden when the timeline is narrower than 480px.
 

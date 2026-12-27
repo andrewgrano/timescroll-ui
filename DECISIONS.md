@@ -125,6 +125,17 @@ ruler, so it always shows the year.
 When the timeline is narrow, those dates leave out the year ("Jul 4"), or the titles would be cut
 short. The ruler shows the year each January, and screen readers still hear the full date.
 
+## A marker shows the current year
+
+Zoomed in to months, one year can be taller than the screen, so no year is in view. A marker
+floats over the ruler with the exact year at that point, even when the ruler counts in tens. It
+sits a little below the top, because at the very top it looked like a heading instead of a place
+on the ruler. It is solid, so it doesn't look like an event.
+
+It only shows when there is a ruler and something to scroll, so it needs no prop. Screen readers
+skip it, because each event already says its full date. The year is written straight to the page
+instead of through React, which would render every event again while scrolling.
+
 ## Zoom goes from 1 to where every month has a label
 
 Zoom 1 fits the whole timeline, so zooming out further only leaves empty space. Past the point

@@ -20,7 +20,8 @@ import {
   type TimelineEvent,
 } from './dates';
 import { useBrowserLayoutEffect, useSize, useSmoothZoom } from './hooks';
-import { getLayout, type Placement } from './layout';
+import { getLayout, type Placement, type TimelineLayout } from './layout';
+import { getYearAt } from './scale';
 import { getMaxZoom } from './zoom';
 
 /** Zoom 1 already fits the whole timeline, so zooming out further only leaves empty space. */
@@ -126,7 +127,7 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
     );
     const targetZoom = Math.min(maxZoom, Math.max(MIN_ZOOM, zoom));
     const currentZoom = useSmoothZoom(targetZoom, rootRef);
-    const { isNarrow, size, padding, leader, ticks, placements } = useMemo(
+    const { isNarrow, size, padding, leader, ticks, range, placements } = useMemo(
       () =>
         getLayout(visible, {
           layout,
@@ -184,6 +185,11 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
           : `${event.title}, ${getDateText(event)}`;
       }
     }, [selectedId, visible, placements, padding, currentZoom, targetZoom, isMeasured]);
+
+    // Last, so the scroll position is final. The extra pixel allows for rounding.
+    const markerRef = useRef<HTMLDivElement>(null);
+    const hasMarker = isMeasured && range !== null && size > height + 1;
+    useYearMarker(rootRef, markerRef, { range, size, padding, hasMarker });
 
     const focusEvent = (index: number) => getButtons(rootRef.current)[index]?.focus();
     useImperativeHandle(
@@ -352,6 +358,9 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
                 })}
               </ol>
             )}
+            {hasMarker && (
+              <div ref={markerRef} className="ts-timeline-marker" aria-hidden="true" />
+            )}
           </div>
         </div>
         <div ref={statusRef} className="ts-timeline-status" role="status" />
@@ -372,6 +381,38 @@ const getButtons = (root: HTMLElement | null) => [
 /** Drawn from the height of the label, so 0 is level with it. */
 const getLeaderPath = ({ dot, label, turn }: Placement, leader: number) =>
   turn === null ? `M0 ${dot - label}H${leader}` : `M0 ${dot - label}H${turn}V0H${leader}`;
+
+/**
+ * Writes the year in the marker that floats over the ruler. It skips React, because scrolling
+ * would otherwise render the whole timeline again for every year.
+ */
+const useYearMarker = (
+  rootRef: { readonly current: HTMLElement | null },
+  markerRef: { readonly current: HTMLElement | null },
+  {
+    range,
+    size,
+    padding,
+    hasMarker,
+  }: Pick<TimelineLayout, 'range' | 'size' | 'padding'> & { hasMarker: boolean },
+) => {
+  useBrowserLayoutEffect(() => {
+    const root = rootRef.current;
+    const marker = markerRef.current;
+    const track = marker?.parentElement;
+    if (!root || !marker || !track || !range) return;
+    const update = () => {
+      const { top, height } = marker.getBoundingClientRect();
+      const position = top + height / 2 - track.getBoundingClientRect().top;
+      const year = getYearAt(position - padding, range, size - padding * 2);
+      const text = formatDate({ year });
+      if (marker.textContent !== text) marker.textContent = text;
+    };
+    update();
+    root.addEventListener('scroll', update, { passive: true });
+    return () => root.removeEventListener('scroll', update);
+  }, [rootRef, markerRef, range, size, padding, hasMarker]);
+};
 
 /**
  * Keeps the same events on screen when the timeline changes length, such as after zooming or

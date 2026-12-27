@@ -204,6 +204,26 @@ export const OneYear: Story = {
 };
 
 /**
+ * When the timeline is long enough to scroll, a marker over the ruler shows the current year.
+ * Zoomed in this far, the ruler only labels months, so it can be the only year on screen.
+ */
+export const YearMarker: Story = {
+  render: function Render() {
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    return (
+      <div className="doc-tall">
+        <Timeline
+          events={americanEvents}
+          selectedId={selectedId}
+          onSelectedIdChange={setSelectedId}
+          zoom={60}
+        />
+      </div>
+    );
+  },
+};
+
+/**
  * Years before 1 are negative, so 44 BC is `{ year: -44 }`. Use `dateLabel` for a date that isn't
  * exact, such as "c. 753 BC". `getSuggestedZoom` picks a zoom that gives most events room.
  */
