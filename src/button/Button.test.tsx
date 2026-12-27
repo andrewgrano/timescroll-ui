@@ -74,6 +74,49 @@ describe('Button', () => {
     expect(button).toHaveAttribute('name', 'action');
   });
 
+  it('can be a link, with the same styles, icons and text', () => {
+    const ref = createRef<HTMLAnchorElement>();
+    render(
+      <Button
+        variant="primary"
+        className="mine"
+        style={{ marginTop: 4 }}
+        leadingIcon={<PlusIcon data-testid="icon" />}
+        render={
+          <a ref={ref} href="/signup" className="theirs" style={{ marginLeft: 8 }} />
+        }
+      >
+        Create account
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'Create account' });
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(ref.current).toBe(link);
+    expect(link).toHaveAttribute('href', '/signup');
+    expect(link).toHaveAttribute('data-variant', 'primary');
+    expect(link).not.toHaveAttribute('type');
+    expect(link).toHaveClass('ts-button', 'mine', 'theirs');
+    expect(link).toHaveStyle({ marginTop: '4px', marginLeft: '8px' });
+    expect(link).toContainElement(screen.getByTestId('icon'));
+  });
+
+  it('is a square link when it has no text, and still requires a name', () => {
+    render(
+      <Button aria-label="View" leadingIcon={<PlusIcon />} render={<a href="/view" />} />,
+    );
+    expect(screen.getByRole('link', { name: 'View' })).toHaveAttribute('data-icon-only');
+    // @ts-expect-error An icon-only link needs an aria-label.
+    const unnamed = <Button leadingIcon={<PlusIcon />} render={<a href="/view" />} />;
+    expect(unnamed).toBeDefined();
+  });
+
+  it('does not allow a disabled link', () => {
+    const link = <a href="/view" />;
+    // @ts-expect-error A link can't be disabled.
+    const disabled = <Button render={link} disabled children="View" />;
+    expect(disabled).toBeDefined();
+  });
+
   it('works with the keyboard, and not while disabled', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();

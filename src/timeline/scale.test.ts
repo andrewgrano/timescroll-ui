@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dateToNumber, yearToNumber, type TimelineDate } from './dates';
-import { getPosition, getRange, getTicks } from './scale';
+import { getPosition, getRange, getTicks, getYearAt } from './scale';
 
 const years = (...list: number[]): TimelineDate[] => list.map((year) => ({ year }));
 const labels = (range: { start: number; end: number }, length: number) =>
@@ -166,5 +166,29 @@ describe('getPosition', () => {
     expect(getPosition(dateToNumber({ year: 1800 }), range, 500)).toBe(0);
     expect(getPosition(dateToNumber({ year: 1825 }), range, 500)).toBe(125);
     expect(getPosition(dateToNumber({ year: 1900 }), range, 500)).toBe(500);
+  });
+});
+
+describe('getYearAt', () => {
+  it('is the year at a position, up to its last moment', () => {
+    const range = { start: 1800, end: 1900 };
+    expect(getYearAt(0, range, 1000)).toBe(1800);
+    expect(getYearAt(9.9, range, 1000)).toBe(1800);
+    expect(getYearAt(10, range, 1000)).toBe(1801);
+    expect(getYearAt(505, range, 1000)).toBe(1850);
+  });
+
+  it('stays within the range', () => {
+    const range = { start: 1800, end: 1900 };
+    expect(getYearAt(-50, range, 1000)).toBe(1800);
+    expect(getYearAt(2000, range, 1000)).toBe(1900);
+  });
+
+  it('goes from 1 BC to AD 1', () => {
+    const range = { start: -10, end: 10 };
+    expect(getYearAt(0, range, 200)).toBe(-11);
+    expect(getYearAt(95, range, 200)).toBe(-2);
+    expect(getYearAt(105, range, 200)).toBe(-1);
+    expect(getYearAt(115, range, 200)).toBe(1);
   });
 });

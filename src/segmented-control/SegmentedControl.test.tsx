@@ -50,11 +50,14 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'BC' })).toBeChecked();
   });
 
-  it('requires a name', () => {
+  it('warns when it has no name', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const props = { options: eras, value: 'ad', onValueChange: () => {} };
-    // @ts-expect-error A group of options needs an aria-label.
-    const unnamed = <SegmentedControl {...props} />;
-    expect(unnamed).toBeDefined();
+    const { rerender } = render(<SegmentedControl {...props} aria-label="Era" />);
+    expect(warn).not.toHaveBeenCalled();
+    rerender(<SegmentedControl {...props} />);
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
   });
 
   it('passes native props, class names and the ref to the group', () => {

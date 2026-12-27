@@ -1,6 +1,6 @@
 import { dateToNumber, type TimelineDate, type TimelineEvent } from './dates';
 import { getLength, getTurns, LABEL_PITCH, spreadLabels } from './labels';
-import { getPosition, getRange, getTicks, type Tick } from './scale';
+import { getPosition, getRange, getTicks, type Tick, type TimelineRange } from './scale';
 
 /** A timeline narrower than this uses shorter lines and taller labels. */
 const NARROW = 480;
@@ -43,6 +43,8 @@ export type TimelineLayout = {
   /** The length of the lines between dots and labels. */
   leader: number;
   ticks: Tick[];
+  /** What the ruler covers. Null when there is no ruler. */
+  range: TimelineRange | null;
   /** In the order of the events. */
   placements: Placement[];
 };
@@ -76,7 +78,15 @@ export const getLayout = (
       return { dot: position, label: position, turn: null };
     });
     const size = events.length * pitch;
-    return { isNarrow, size, padding: pitch / 2, leader, ticks: [], placements };
+    return {
+      isNarrow,
+      size,
+      padding: pitch / 2,
+      leader,
+      ticks: [],
+      range: null,
+      placements,
+    };
   }
 
   const { pitch } = pitches;
@@ -91,7 +101,8 @@ export const getLayout = (
     events.map(({ date }) => date),
     { start, end },
   );
-  if (!range) return { isNarrow, size, padding, leader, ticks: [], placements: [] };
+  if (!range)
+    return { isNarrow, size, padding, leader, ticks: [], range, placements: [] };
 
   const dots = events.map(
     ({ date }) => padding + getPosition(dateToNumber(date), range, length),
@@ -103,6 +114,7 @@ export const getLayout = (
     size,
     padding,
     leader,
+    range,
     ticks: getTicks(range, length).map((tick) => ({
       ...tick,
       position: padding + tick.position,

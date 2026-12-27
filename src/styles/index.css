@@ -6,6 +6,7 @@
 @import url('../segmented-control/segmented-control.css');
 @import url('../field/field.css');
 @import url('../input/input.css');
+@import url('../checkbox/checkbox.css');
 @import url('../date-field/date-field.css');
 @import url('../dialog/dialog.css');
 @import url('../empty-state/empty-state.css');
@@ -13,3 +14,4 @@
 @import url('../pagination/pagination.css');
 @import url('../card/card.css');
 @import url('../timeline/timeline.css');
+@import url('../tooltip/tooltip.css');

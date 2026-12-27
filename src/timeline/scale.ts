@@ -95,6 +95,18 @@ export const getPosition = (
   length: number,
 ) => ((moment - start) / (end - start)) * length;
 
+/** The opposite of `getPosition`: the year at a position. Past either end it is the last one there. */
+export const getYearAt = (
+  position: number,
+  { start, end }: TimelineRange,
+  length: number,
+) => {
+  const moment = start + (position / length) * (end - start);
+  const number = Math.floor(Math.min(end, Math.max(start, moment)));
+  // 1 BC is 0, because there is no year 0.
+  return number > 0 ? number : number - 1;
+};
+
 const multiplesInRange = ({ start, end }: TimelineRange, step: number) => {
   const years = new Set<number>();
   for (let index = stepAfter(start, step); index <= stepBefore(end, step); index += 1) {

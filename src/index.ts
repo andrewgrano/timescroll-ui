@@ -11,6 +11,7 @@ export {
   type CardProps,
   type CardTitleProps,
 } from './card/Card';
+export { Checkbox, type CheckboxProps } from './checkbox/Checkbox';
 export { DateField, type DateFieldProps } from './date-field/DateField';
 export { Dialog, type DialogProps } from './dialog/Dialog';
 export { EmptyState, type EmptyStateProps } from './empty-state/EmptyState';
@@ -34,3 +35,4 @@ export {
 } from './timeline/dates';
 export { Timeline, type TimelineActions, type TimelineProps } from './timeline/Timeline';
 export { getMaxZoom, getSuggestedZoom } from './timeline/zoom';
+export { Tooltip, type TooltipProps } from './tooltip/Tooltip';

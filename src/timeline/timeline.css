@@ -29,8 +29,9 @@
     gap: 10px;
   }
 
+  /* Room for a scrollbar that floats over the page, as on a Mac, so it doesn't cover the years. */
   .ts-timeline[data-connector] .ts-timeline-content {
-    padding-left: var(--ts-space-2);
+    padding-left: var(--ts-space-4);
   }
 
   .ts-timeline-years {
@@ -101,6 +102,35 @@
     border-left: 2px solid var(--ts-border-strong);
   }
 
+  /* Shows the current year. It floats over the ruler, 4px wider on each side, and the rest
+     scrolls under it. Its middle stays 48px from the top. */
+  .ts-timeline-marker {
+    box-sizing: border-box;
+    position: sticky;
+    top: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    min-width: 80px;
+    min-height: 24px;
+    margin-left: var(--ts-timeline-axis);
+    padding: 0 var(--ts-space-1);
+    border-radius: var(--ts-radius-xs);
+    background-color: var(--ts-text-primary);
+    color: var(--ts-bg-stage);
+    font: var(--ts-type-meta);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity var(--ts-duration-fast) var(--ts-ease-out);
+  }
+
+  .ts-timeline-marker[data-visible] {
+    opacity: 1;
+  }
+
   .ts-timeline-events {
     margin: 0;
     padding: 0;
@@ -131,7 +161,8 @@
     transition: stroke var(--ts-duration-base) var(--ts-ease-out);
   }
 
-  /* Leaves room on the right for the focus ring. */
+  /* Leaves room on the right for the focus ring. The arrow keys stop below the year marker, so it
+     doesn't cover the dot. */
   .ts-timeline-button {
     position: relative;
     display: flex;
@@ -147,7 +178,7 @@
     text-align: left;
     cursor: pointer;
     pointer-events: auto;
-    scroll-margin-block: 24px;
+    scroll-margin-block: 64px 24px;
   }
 
   /* Part of the button, so pressing a dot selects its event. */
@@ -310,6 +341,10 @@
   }
 
   @media (forced-colors: active) {
+    .ts-timeline-marker {
+      outline: 1px solid;
+    }
+
     .ts-timeline-event[data-selected] .ts-timeline-label {
       border-color: Highlight;
     }

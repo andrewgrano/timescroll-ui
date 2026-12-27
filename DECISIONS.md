@@ -62,6 +62,13 @@ are no separate icon colors to keep in step.
 There is no `iconOnly` prop. Leaving out the text makes the button square, and TypeScript
 then requires an `aria-label`. One fact is stated once, so the two can't disagree.
 
+## A button can render a link
+
+Some buttons go to another page, so they should be real links. `render` takes the link and
+Button gives it the styles, icons and text. Unlike `ts-link`, a class isn't enough here, because
+Button also sets the variant, makes icon-only buttons square and requires them to have a name.
+An `href` prop would skip the app's router, and an `as` prop makes the types hard to read.
+
 ## Pagination disables its buttons at the ends
 
 Previous is disabled on the first page and Next on the last. They aren't hidden, so nothing
@@ -117,6 +124,18 @@ ruler, so it always shows the year.
 
 When the timeline is narrow, those dates leave out the year ("Jul 4"), or the titles would be cut
 short. The ruler shows the year each January, and screen readers still hear the full date.
+
+## A marker shows the current year
+
+Zoomed in to months, one year can be taller than the screen, so no year is in view. A marker
+floats over the ruler with the exact year at that point, even when the ruler counts in tens. It
+sits a little below the top, because at the very top it looked like a heading instead of a place
+on the ruler. It is solid, so it doesn't look like an event.
+
+It only shows when there is a ruler and something to scroll, so it needs no prop. It also hides at
+the very top, where it would cover the first event. Screen readers
+skip it, because each event already says its full date. The year is written straight to the page
+instead of through React, which would render every event again while scrolling.
 
 ## Zoom goes from 1 to where every month has a label
 
@@ -225,12 +244,36 @@ props for it. The Field sets the control's `id`, so the label points at it. `ari
 from the app is kept and added to. The hook that does this, `useFieldControl`, is exported, so a control
 from the app or another library can connect too.
 
+A SegmentedControl is a group, and a `<label>` can't point at one. It points at the Field's label
+with `aria-labelledby` instead. TypeScript can't see whether it is inside a Field, so a missing
+name is a warning in development, not a type error.
+
 ## Select has a wrapper
 
 A native select can't draw an icon, and a background image can't use `currentColor`. So `Select`
 wraps the select in a span with the chevron. `className` and `style` go on the wrapper, to size
-and place it, and everything else, including the ref, goes on the select. That is the one
-exception to passing props to the root.
+and place it, and everything else, including the ref, goes on the select. Checkbox does the same
+with the label around its box. Those are the exceptions to passing props to the root.
+
+## Checkbox is a native input
+
+It takes `checked` and `onChange`, like Input and Select, not `onCheckedChange`. It also works
+without state in a plain form. Its label is part of it, because a box alone has no name.
+
+## A tooltip shows the button's name
+
+Tooltip has no `label` prop. It shows the button's `aria-label`, so the two can't disagree, and
+screen readers skip it because they already read the name. It is only for names. Touch screens
+never show it, so a hint people need belongs on the page.
+
+It is a native popover, which sits above dialogs and can't be cut off by a scrolling parent. The
+position is a small function instead of a library, because it only has to handle a short label
+next to a button. The colors are the page's, swapped, since a Card is the color a panel would be.
+
+## The layout button shows the current layout
+
+`ScaledLayoutIcon` and `StackedLayoutIcon` show how events are spaced now, and the button's name
+says what pressing it does. The theme button works the same way.
 
 ## DateField reports undefined while the year is incomplete
 
@@ -246,6 +289,10 @@ Escape and a click outside call `onOpenChange(false)` instead of closing, so the
 focus inside and puts it back on close without extra code. A wide dialog fills screens narrower
 than 480px, because a form needs the room. A message stays a box. The backdrop is 40% in the
 light theme and 70% in the dark one, where 70% in light felt heavy.
+
+Browsers focus the dialog's body when it scrolls. Dialog then moves the focus to the first field,
+so a form starts in the same place at any height. A long message keeps the focus on the body, so
+the arrow keys scroll it.
 
 ## EventList has no public item
 

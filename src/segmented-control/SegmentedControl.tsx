@@ -1,13 +1,23 @@
 'use client';
 
-import { forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from 'react';
+import { useFieldGroup } from '../field/Field';
 
 export type SegmentedControlOption = {
   value: string;
   label: ReactNode;
 };
 
-type BaseProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'onChange'> & {
+export type SegmentedControlProps = Omit<
+  ComponentPropsWithoutRef<'div'>,
+  'children' | 'onChange'
+> & {
   /**
    * The choices. Options share the width equally and don't wrap, so keep them few and short.
    * For more, or for long labels, use a Select.
@@ -22,23 +32,27 @@ type BaseProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'onChange'> 
   disabled?: boolean;
 };
 
-/** A group of options needs a name for screen readers. */
-type NameProps = { 'aria-label': string } | { 'aria-labelledby': string };
-
-export type SegmentedControlProps = BaseProps & NameProps;
-
 /**
  * One choice from a few, side by side. It is a group of radio buttons underneath, so the arrow
- * keys move between options.
+ * keys move between options. Put it in a Field to name it, or give it an `aria-label`.
  */
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
   ({ options, value, onValueChange, name, disabled, className, ...props }, ref) => {
     const fallbackName = useId();
+    const groupProps = useFieldGroup(props);
+    const isNamed = Boolean(groupProps['aria-label'] || groupProps['aria-labelledby']);
+    useEffect(() => {
+      if (process.env.NODE_ENV !== 'production' && !isNamed) {
+        console.warn(
+          'SegmentedControl needs a name. Put it in a Field or add an aria-label.',
+        );
+      }
+    }, [isNamed]);
     return (
       <div
         ref={ref}
         role="radiogroup"
-        {...props}
+        {...groupProps}
         className={['ts-segmented-control', className].filter(Boolean).join(' ')}
         data-disabled={disabled ? '' : undefined}
       >
