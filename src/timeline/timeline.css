@@ -29,8 +29,9 @@
     gap: 10px;
   }
 
+  /* Room for a scrollbar that floats over the page, as on a Mac, so it doesn't cover the years. */
   .ts-timeline[data-connector] .ts-timeline-content {
-    padding-left: var(--ts-space-2);
+    padding-left: var(--ts-space-4);
   }
 
   .ts-timeline-years {
@@ -121,7 +122,13 @@
     font: var(--ts-type-meta);
     white-space: nowrap;
     pointer-events: none;
+    opacity: 0;
     transform: translate(-50%, -50%);
+    transition: opacity var(--ts-duration-fast) var(--ts-ease-out);
+  }
+
+  .ts-timeline-marker[data-visible] {
+    opacity: 1;
   }
 
   .ts-timeline-events {

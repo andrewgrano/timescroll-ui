@@ -407,6 +407,8 @@ const useYearMarker = (
       const year = getYearAt(position - padding, range, size - padding * 2);
       const text = formatDate({ year });
       if (marker.textContent !== text) marker.textContent = text;
+      // At the very top it would cover the first event.
+      marker.toggleAttribute('data-visible', root.scrollTop > 0);
     };
     update();
     root.addEventListener('scroll', update, { passive: true });

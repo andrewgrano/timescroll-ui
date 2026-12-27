@@ -132,7 +132,8 @@ floats over the ruler with the exact year at that point, even when the ruler cou
 sits a little below the top, because at the very top it looked like a heading instead of a place
 on the ruler. It is solid, so it doesn't look like an event.
 
-It only shows when there is a ruler and something to scroll, so it needs no prop. Screen readers
+It only shows when there is a ruler and something to scroll, so it needs no prop. It also hides at
+the very top, where it would cover the first event. Screen readers
 skip it, because each event already says its full date. The year is written straight to the page
 instead of through React, which would render every event again while scrolling.
 

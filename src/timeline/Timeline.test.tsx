@@ -249,13 +249,18 @@ describe('Timeline', () => {
     const marker = container.querySelector('.ts-timeline-marker');
     expect(marker).toHaveAttribute('aria-hidden', 'true');
     expect(marker).toHaveTextContent('1800');
+    // At the very top it would cover the first event.
+    expect(marker).not.toHaveAttribute('data-visible');
 
     // The ruler goes from 1800 to 1900 in 3000px, with 21px left over at each end.
     scrolled = 21 + 2958 / 2 - 48 + 1;
+    const timeline = screen.getByRole('group');
+    timeline.scrollTop = scrolled;
     act(() => {
-      screen.getByRole('group').dispatchEvent(new Event('scroll'));
+      timeline.dispatchEvent(new Event('scroll'));
     });
     expect(marker).toHaveTextContent('1850');
+    expect(marker).toHaveAttribute('data-visible');
   });
 
   it('has no year marker when everything fits, or without a ruler', () => {
