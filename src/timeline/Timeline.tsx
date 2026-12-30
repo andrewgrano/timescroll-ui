@@ -142,7 +142,10 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
 
     useKeepPlace(rootRef, visible, placements, selectedId, isMeasured);
 
-    // Runs after the one above, so the scroll position already fits the new layout.
+    const roomRef = useRef<HTMLDivElement>(null);
+    const covered = useCovered(rootRef, roomRef, { selectedId, width, height });
+
+    // Runs after the ones above, so the scroll position already fits the new layout.
     const lastSelectedId = useRef<string | null>(null);
     const hasMounted = useRef(false);
     useBrowserLayoutEffect(() => {
@@ -163,11 +166,12 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
         return;
       }
 
-      const view = root.clientHeight;
-      const top = Math.max(0, label - view / 2);
+      const { start: coveredStart, end: coveredEnd } = covered.current;
+      const view = Math.max(0, root.clientHeight - coveredStart - coveredEnd);
+      const viewStart = root.scrollTop + coveredStart;
+      const top = Math.max(0, label - coveredStart - view / 2);
       const isInView =
-        label - padding * 2 >= root.scrollTop &&
-        label + padding * 2 <= root.scrollTop + view;
+        label - padding * 2 >= viewStart && label + padding * 2 <= viewStart + view;
       if (!isInView && top !== root.scrollTop) {
         const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const isZooming = currentZoom !== targetZoom;
@@ -184,7 +188,16 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
           ? ''
           : `${event.title}, ${getDateText(event)}`;
       }
-    }, [selectedId, visible, placements, padding, currentZoom, targetZoom, isMeasured]);
+    }, [
+      selectedId,
+      visible,
+      placements,
+      padding,
+      currentZoom,
+      targetZoom,
+      isMeasured,
+      covered,
+    ]);
 
     // Last, so the scroll position is final. The extra pixel allows for rounding.
     const markerRef = useRef<HTMLDivElement>(null);
@@ -363,6 +376,8 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(
             )}
           </div>
         </div>
+        {/* Room to scroll the last events out from under what covers them. */}
+        <div ref={roomRef} />
         <div ref={statusRef} className="ts-timeline-status" role="status" />
         {/* Hidden, but screen readers still read it as each event's description. */}
         <span id={hintId} hidden>
@@ -381,6 +396,46 @@ const getButtons = (root: HTMLElement | null) => [
 /** Drawn from the height of the label, so 0 is level with it. */
 const getLeaderPath = ({ dot, label, turn }: Placement, leader: number) =>
   turn === null ? `M0 ${dot - label}H${leader}` : `M0 ${dot - label}H${turn}V0H${leader}`;
+
+/** A scroll-padding in pixels. A percentage or min() has to be measured to know. */
+const readScrollPadding = (root: HTMLElement, side: 'Top' | 'Bottom') => {
+  const value = getComputedStyle(root)[`scrollPadding${side}`];
+  if (!value || value === 'auto') return 0;
+  if (/^[\d.]+px$/.test(value)) return parseFloat(value);
+  const probe = document.createElement('div');
+  probe.style.cssText = `position: absolute; visibility: hidden; height: ${value}`;
+  root.append(probe);
+  const { offsetHeight } = probe;
+  probe.remove();
+  return offsetHeight;
+};
+
+/**
+ * How much of the timeline is covered, such as by a card over the bottom. The app says so with
+ * `scroll-padding`. The same amount of room goes after the timeline, so the last events can
+ * scroll out from under it. It reads the CSS again when the selection or the size changes.
+ */
+const useCovered = (
+  rootRef: { readonly current: HTMLElement | null },
+  roomRef: { readonly current: HTMLElement | null },
+  {
+    selectedId,
+    width,
+    height,
+  }: { selectedId: string | null; width: number; height: number },
+) => {
+  const covered = useRef({ start: 0, end: 0 });
+  useBrowserLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !roomRef.current) return;
+    covered.current = {
+      start: readScrollPadding(root, 'Top'),
+      end: readScrollPadding(root, 'Bottom'),
+    };
+    roomRef.current.style.height = `${covered.current.end}px`;
+  }, [rootRef, roomRef, selectedId, width, height]);
+  return covered;
+};
 
 /**
  * Writes the year in the marker that floats over the ruler. It skips React, because scrolling

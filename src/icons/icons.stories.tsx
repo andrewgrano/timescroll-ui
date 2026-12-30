@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from '../button/Button';
 import * as icons from '.';
 
 /**
@@ -32,5 +33,24 @@ export const AllIcons: Story = {
         </li>
       ))}
     </ul>
+  ),
+};
+
+/**
+ * Buttons take any element as an icon. Give your own SVG the `ts-icon` class to match the size,
+ * line weight and color of the others. Draw it on a 16 by 16 grid.
+ */
+export const YourOwnIcon: Story = {
+  render: () => (
+    <Button
+      leadingIcon={
+        <svg className="ts-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="7" cy="7" r="4" />
+          <path d="m10 10 3 3" />
+        </svg>
+      }
+    >
+      Search
+    </Button>
   ),
 };

@@ -163,6 +163,24 @@ describe('Timeline', () => {
     expect(scrollTo.mock.calls[0]?.[0]).toMatchObject({ behavior: 'smooth' });
   });
 
+  it('scrolls the selected event out from under a card that covers the bottom', async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(<Example start="a" />);
+    await user.click(eventButton('Second'));
+    // Everything fits, and nothing is covered.
+    expect(scrollTo).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+
+    rerender(<Example start="a" style={{ scrollPaddingBottom: 160 }} />);
+    await user.click(eventButton('Second'));
+    // The top 140px are uncovered, so an event at 150px goes 70px from the top.
+    expect(scrollTo).toHaveBeenCalledOnce();
+    expect(scrollTo.mock.calls[0]?.[0]).toMatchObject({ top: 150 - 70 });
+    expect(container.querySelector('.ts-timeline-content + div')).toHaveStyle({
+      height: '160px',
+    });
+  });
+
   it('starts at the selected event, and jumps there with reduced motion', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     const user = userEvent.setup();

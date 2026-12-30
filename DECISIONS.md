@@ -179,6 +179,15 @@ A full date on every label makes the timeline hard to scan, so labels show the y
 card shows the rest. Once the ruler shows months, labels add the month and day (see "Months
 appear when there is room"). The app can set `dateLabel` to write a label itself.
 
+## scroll-padding says what covers the timeline
+
+On a phone, a card can sit over the bottom of the timeline. The timeline has to know, or it
+would leave the selected event under the card. `scroll-padding` is CSS's own way to say part of
+a scrolling area is covered, and browsers already use it when the keyboard moves the focus, so
+there is no prop for it. The timeline also adds that much room to scroll after the last event.
+The spacing between events doesn't change, so opening the card doesn't move them. Closing it
+only does near the end, where the extra room goes away.
+
 ## The scrollbar moves to the left beside a card
 
 The connector has to reach the card, and a scrollbar on the right would leave a gap. With
