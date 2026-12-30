@@ -26,23 +26,23 @@ import '@timescroll/ui/styles.css';
 
 ## What's in the package
 
-| Export                                                                                                                                                                                                             | What it is                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| `Timeline`                                                                                                                                                                                                         | A vertical timeline of events. The main component.           |
-| `EventList`                                                                                                                                                                                                        | The same events as a plain list, for scanning and editing.   |
-| `Card`, `CardHeader`, `CardBody`, `CardTitle`, `CardFooter`                                                                                                                                                        | A panel for the details of an event.                         |
-| `Dialog`                                                                                                                                                                                                           | A modal dialog for a message or a form.                      |
-| `Field`, `Input`, `Textarea`, `Select`, `useFieldControl`                                                                                                                                                          | A label, helper and error around a text box or a select.     |
-| `DateField`                                                                                                                                                                                                        | A year, BC or AD, and an optional month and day.             |
-| `SegmentedControl`                                                                                                                                                                                                 | One choice from a few short options, side by side.           |
-| `Checkbox`                                                                                                                                                                                                         | A yes or no choice with its label.                           |
-| `Tooltip`                                                                                                                                                                                                          | The name of an icon-only button, on hover and focus.         |
-| `EmptyState`                                                                                                                                                                                                       | Takes the place of a list with nothing in it yet.            |
-| `Pagination`                                                                                                                                                                                                       | Previous and Next buttons with "3 / 12" between them.        |
-| `Button`                                                                                                                                                                                                           | Primary, secondary or destructive, with text, icons or both. |
-| `CaretLeftIcon`, `CaretRightIcon`, `ChevronDownIcon`, `CloseIcon`, `EditIcon`, `ExternalLinkIcon`, `HomeIcon`, `MenuIcon`, `MoonIcon`, `PlusIcon`, `ScaledLayoutIcon`, `ShareIcon`, `StackedLayoutIcon`, `SunIcon` | 16px icons in `currentColor`.                                |
-| `sortEvents`, `formatDate`                                                                                                                                                                                         | Put events in timeline order, and write a date as text.      |
-| `getSuggestedZoom`, `getMaxZoom`                                                                                                                                                                                   | Pick a starting zoom, and find the most a timeline can zoom. |
+| Export                                                                                                                                                                                                                          | What it is                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `Timeline`                                                                                                                                                                                                                      | A vertical timeline of events. The main component.           |
+| `EventList`                                                                                                                                                                                                                     | The same events as a plain list, for scanning and editing.   |
+| `Card`, `CardHeader`, `CardBody`, `CardTitle`, `CardFooter`                                                                                                                                                                     | A panel for the details of an event.                         |
+| `Dialog`                                                                                                                                                                                                                        | A modal dialog for a message or a form.                      |
+| `Field`, `Input`, `Textarea`, `Select`, `useFieldControl`                                                                                                                                                                       | A label, helper and error around a text box or a select.     |
+| `DateField`                                                                                                                                                                                                                     | A year, BC or AD, and an optional month and day.             |
+| `SegmentedControl`                                                                                                                                                                                                              | One choice from a few short options, side by side.           |
+| `Checkbox`                                                                                                                                                                                                                      | A yes or no choice with its label.                           |
+| `Tooltip`                                                                                                                                                                                                                       | The name of an icon-only button, on hover and focus.         |
+| `EmptyState`                                                                                                                                                                                                                    | Takes the place of a list with nothing in it yet.            |
+| `Pagination`                                                                                                                                                                                                                    | Previous and Next buttons with "3 / 12" between them.        |
+| `Button`                                                                                                                                                                                                                        | Primary, secondary or destructive, with text, icons or both. |
+| `CaretLeftIcon`, `CaretRightIcon`, `ChevronDownIcon`, `CloseIcon`, `EditIcon`, `ExternalLinkIcon`, `HomeIcon`, `MenuIcon`, `MinusIcon`, `MoonIcon`, `PlusIcon`, `ScaledLayoutIcon`, `ShareIcon`, `StackedLayoutIcon`, `SunIcon` | 16px icons in `currentColor`.                                |
+| `sortEvents`, `formatDate`                                                                                                                                                                                                      | Put events in timeline order, and write a date as text.      |
+| `getSuggestedZoom`, `getMaxZoom`                                                                                                                                                                                                | Pick a starting zoom, and find the most a timeline can zoom. |
 
 Links are a class, not a component, so they work with any router: `className="ts-link"`.
 
@@ -291,6 +291,35 @@ with any router's link:
 
 The page gets a real link, so people can open it in a new tab. It can't be `disabled`. When the
 button does something on the page, leave `render` out.
+
+## Your own icons
+
+The package only has the icons that timelines need. `leadingIcon` and `trailingIcon` take any
+element, so use your own SVG or an icon library for the rest.
+
+For your own line icon, add the `ts-icon` class. It sets the size, line weight and color to match
+the others:
+
+```tsx
+<Button
+  aria-label="Search"
+  leadingIcon={
+    <svg className="ts-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="7" cy="7" r="4" />
+      <path d="m10 10 3 3" />
+    </svg>
+  }
+/>
+```
+
+Draw it on a 16 by 16 grid, or the lines come out thicker or thinner. The class removes fills, so
+leave it off a solid icon and set `width`, `height` and `fill="currentColor"` instead.
+
+For an icon library, set the size with its own props. In Lucide, these match the icons here:
+
+```tsx
+<Button aria-label="Search" leadingIcon={<Search size={16} strokeWidth={1.75} />} />
+```
 
 ## Tooltips
 
