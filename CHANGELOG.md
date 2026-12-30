@@ -1,5 +1,15 @@
 # @timescroll/ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 4dd2f65: Add `MinusIcon`, to go with `PlusIcon` on zoom buttons. The usage guide now explains how to use your own icons.
+
+### Patch Changes
+
+- a524ad7: `Timeline` keeps the selected event out from under a card that covers part of it. Set `scroll-padding-bottom` on the timeline to the height of the card.
+
 ## 0.3.0
 
 ### Minor Changes
